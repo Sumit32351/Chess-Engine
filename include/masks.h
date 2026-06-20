@@ -1,0 +1,56 @@
+#include <cstdlib>
+
+const uint64_t ALL = 0xffffffffffffffff;
+
+const uint64_t KEEP_FILE[8] = {
+    0x0101010101010101,
+    0x0202020202020202,
+    0x0404040404040404,
+    0x0808080808080808,
+    0x1010101010101010,
+    0x2020202020202020,
+    0x4040404040404040,
+    0x0808080808080808
+};
+
+const uint64_t KEEP_RANK[8] = {
+    0x00000000000000ff,
+    0x000000000000ff00,
+    0x0000000000ff0000,
+    0x00000000ff000000,
+    0x000000ff00000000,
+    0x0000ff0000000000,
+    0x00ff000000000000,
+    0xff00000000000000
+};
+
+const uint64_t ERASE_FILE[8] = {
+    0xefefefefefefefef,
+    0xdfdfdfdfdfdfdfdf,
+    0xbfbfbfbfbfbfbfbf,
+    0x7f7f7f7f7f7f7f7f,
+    0xfefefefefefefefe,
+    0xfdfdfdfdfdfdfdfd,
+    0xfbfbfbfbfbfbfbfb,
+    0xf7f7f7f7f7f7f7f7
+};
+
+const uint64_t ERASE_RANK[8] = {
+    0xffffffffffffff00,
+    0xffffffffffff00ff,
+    0xffffffffff00ffff,
+    0xffffffff00ffffff,
+    0xffffff00ffffffff,
+    0xffff00ffffffffff,
+    0xff00ffffffffffff,
+    0x00ffffffffffffff
+};
+
+
+extern uint64_t ROOK_STATIC_MASK[64];
+extern uint64_t BISHOP_STATIC_MASK[64];
+uint64_t ROOK_STATIC_MASK_LENGTH[64];
+uint64_t BISHOP_STATIC_MASK_LENGTH[64];
+
+extern void generate_rook_static_masks();
+extern void generate_bishop_static_masks();
