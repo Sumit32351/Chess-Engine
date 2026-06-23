@@ -1,0 +1,87 @@
+#pragma once
+#include <cstdlib>
+#include <array>
+
+enum Color{BLACK, WHITE, NO_COLOR};
+enum PieceType{ROOK, BISHOP, QUEEN, KNIGHT, KING, PAWN, NONE};
+enum Flag{QUIET_MOVE, DOUBLE_PAWN_PUSH, KING_SIDE_CASTLE, QUEEN_SIDE_CASTLE,  STANDARD_CAPTURE, EN_PASSANT, PROMOTE_TO_KNIGHT, PROMOTE_TO_BISHOP, PROMOTE_TO_ROOK, PROMOTE_TO_QUEEN, CAPTURE_PROMOTE_TO_KNIGHT, CAPTURE_PROMOTE_TO_BISHOP, CAPTURE_PROMOTE_TO_ROOK, CAPTURE_PROMOTE_TO_QUEEN};
+enum Square : int {
+    A1, B1, C1, D1, E1, F1, G1, H1,
+    A2, B2, C2, D2, E2, F2, G2, H2,
+    A3, B3, C3, D3, E3, F3, G3, H3,
+    A4, B4, C4, D4, E4, F4, G4, H4,
+    A5, B5, C5, D5, E5, F5, G5, H5,
+    A6, B6, C6, D6, E6, F6, G6, H6,
+    A7, B7, C7, D7, E7, F7, G7, H7,
+    A8, B8, C8, D8, E8, F8, G8, H8,
+    NO_SQUARE
+};
+
+
+struct BitBoard{
+    uint64_t bitboards[2][6];
+    uint64_t PIECES[2];
+    uint64_t ALL_PIECES;
+    bool turn;
+    Square en_passant_square;   
+    uint8_t castling_rights = 15; // all rights present
+
+    bool is_square_attacked(Square square, bool color) const;
+    bool MakeMove(uint16_t move);
+    void UnMakeMove(uint16_t move);
+};
+
+
+//capture past state of board (only necessary flags)
+struct PastBoardState{
+    PieceType piece;
+    uint8_t castling_rights;
+    Square en_passant_square;
+
+    PastBoardState(PieceType to_piece, uint8_t castling_rights, Square en_passant_square) : 
+        en_passant_square(en_passant_square), castling_rights(castling_rights),
+        piece(piece){};
+};
+
+
+class MoveList{
+private:
+    uint16_t m_moves[256];
+    uint8_t m_count = -1;
+
+public:
+    static constexpr int MAX_MOVES = 256;
+
+    MoveList() : m_count(0) {}
+   
+    inline void push_back(uint16_t move){
+        m_moves[m_count++] = move;
+    }
+
+    inline int size() const {
+        return m_count;
+    }
+    
+    inline void clear(){
+        m_count = 0;
+    }
+
+    inline uint16_t operator[](int index) const {
+        return m_moves[index];
+    }
+
+    inline uint16_t& operator[](int index) {
+        return m_moves[index];
+    }
+
+   
+    inline const uint16_t* begin() const { 
+        return &m_moves[0]; 
+    }
+
+    inline const uint16_t* end() const{ 
+        return &m_moves[0]+ m_count; 
+    }
+
+};
+

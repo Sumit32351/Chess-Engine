@@ -1,4 +1,5 @@
 #include "utils.h"
+#include "bitboard.h"
 #include <random>
 
 /*
@@ -10,8 +11,7 @@ uint64_t random_magic() {
     return rng() & rng() & rng();
 }
 
-
-uint64_t generate_bitboard_from_position(std::vector<uint64_t>& positions, uint64_t mask){
+uint64_t generate_bitboard_from_position(std::vector<uint8_t>& positions, uint64_t mask){
     uint64_t bitboard = 0;
     
     for(int i=0; i<64; ++i)
@@ -19,10 +19,6 @@ uint64_t generate_bitboard_from_position(std::vector<uint64_t>& positions, uint6
     
     return bitboard;
 }
-
-/*
-    bitborads are colorblind so we just evaluate for an occupancy mask without accounting for color
-*/
 
 
 /*
@@ -70,44 +66,30 @@ uint64_t generate_groundtruth_bishop_attack_mask(uint64_t occupancy_mask, uint64
     uint64_t x = bishop%8, y = bishop>>3;
     uint64_t attack_mask = 0;
 
-    for(int i=x-1, j=y-1; i>=0, j>=0; --i, --j){
-
-        attack_mask |= (1ULL<<(i+j*8));
-        if(occupancy_mask & (1ULL<<(i+j*8))) break;
-    
+    // 1. South-West (Down-Left) - Fixed with &&
+    for(int i = x-1, j= y-1; i>=0 && j>=0; --i,--j){
+        attack_mask |= (1ULL << (i + j * 8));
+        if(occupancy_mask & (1ULL << (i+j*8))) break;
     }
 
-    for(int i=x+1, j=y+1; i<8, j<8; ++i, ++j){
-
-        attack_mask |= (1ULL<<(i+j*8));
-        if(occupancy_mask & (1ULL<<(i+j*8))) break;
-    
+    // 2. North-East (Up-Right) - Fixed with &&
+    for(int i = x+1, j = y+1; i<8 && j<8; ++i,++j){
+        attack_mask |= (1ULL << (i + j * 8));
+        if(occupancy_mask & (1ULL << (i + j * 8))) break;
     }
 
-    for(int i=x-1, j = y+1; x >=0 , y<8 ; --i, ++j){
-
-        attack_mask |= (1ULL<<(x+i*8));
-        if(occupancy_mask & (1ULL<<(x+i*8))) break;
-    
+    // 3. North-West (Up-Left) - Fixed iterators, conditions, and bitshift math
+    for(int i = x - 1, j = y + 1; i >= 0 && j < 8; --i, ++j){
+        attack_mask |= (1ULL << (i + j * 8));
+        if(occupancy_mask & (1ULL << (i + j * 8))) break;
     }
 
-    for(int i=x+1, j = y-1; x < 8 , y>=0 ; ++i, --j){
-
-        attack_mask |= (1ULL<<(x+i*8));
-        if(occupancy_mask & (1ULL<<(x+i*8))) break;
-    
+    // 4. South-East (Down-Right) - Fixed iterators, conditions, and bitshift math
+    for(int i = x + 1, j = y - 1; i < 8 && j >= 0; ++i, --j){
+        attack_mask |= (1ULL << (i + j * 8));
+        if(occupancy_mask & (1ULL << (i + j * 8))) break;
     }
 
     return attack_mask; 
 }
 
-uint64_t groundtruth_rook_attack_mask(uint64_t occupancy_mask, uint64_t rook){
-    uint64_t attack_mask = 0;
-    int x = rook%8, y = rook>>3;
-
-    for(int i = x+1; x <8; ++x){
-        attack_mask |= (1ULL<<(y<<3) + i);
-
-        if(occupancy_mask)
-    }
-}

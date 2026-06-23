@@ -1,8 +1,13 @@
+/*
+    keep this not dependent on any other project library
+*/
+
+#pragma once
 #include <cstdlib>
 
 const uint64_t ALL = 0xffffffffffffffff;
 
-const uint64_t KEEP_FILE[8] = {
+const uint64_t KEEP_FILE[8]{
     0x0101010101010101,
     0x0202020202020202,
     0x0404040404040404,
@@ -10,10 +15,10 @@ const uint64_t KEEP_FILE[8] = {
     0x1010101010101010,
     0x2020202020202020,
     0x4040404040404040,
-    0x0808080808080808
+    0x8080808080808080
 };
 
-const uint64_t KEEP_RANK[8] = {
+const uint64_t KEEP_RANK[8]{
     0x00000000000000ff,
     0x000000000000ff00,
     0x0000000000ff0000,
@@ -25,14 +30,14 @@ const uint64_t KEEP_RANK[8] = {
 };
 
 const uint64_t ERASE_FILE[8] = {
-    0xefefefefefefefef,
-    0xdfdfdfdfdfdfdfdf,
-    0xbfbfbfbfbfbfbfbf,
-    0x7f7f7f7f7f7f7f7f,
     0xfefefefefefefefe,
     0xfdfdfdfdfdfdfdfd,
     0xfbfbfbfbfbfbfbfb,
-    0xf7f7f7f7f7f7f7f7
+    0xf7f7f7f7f7f7f7f7,
+    0xefefefefefefefef,
+    0xdfdfdfdfdfdfdfdf,
+    0xbfbfbfbfbfbfbfbf,
+    0x7f7f7f7f7f7f7f7f
 };
 
 const uint64_t ERASE_RANK[8] = {
@@ -47,10 +52,9 @@ const uint64_t ERASE_RANK[8] = {
 };
 
 
-extern uint64_t ROOK_STATIC_MASK[64];
-extern uint64_t BISHOP_STATIC_MASK[64];
-uint64_t ROOK_STATIC_MASK_LENGTH[64];
-uint64_t BISHOP_STATIC_MASK_LENGTH[64];
-
-extern void generate_rook_static_masks();
-extern void generate_bishop_static_masks();
+//Important move making/generation related masks 
+const uint64_t KING_SIDE_CASTLE_POSSIBLE = 0x0000000000000060;
+const uint64_t QUEEN_SIDE_CASTLE_POSSIBLE = 0x000000000000000e;
+const uint16_t from_mask = 0xf200;
+const uint16_t to_mask = 0x0df0;
+const uint16_t flag_mask = 0x000f;
