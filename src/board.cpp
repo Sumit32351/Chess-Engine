@@ -1,41 +1,43 @@
 #include "board.h"
-#include "constants.h"
-#include "memory.h"
-#include <glad/glad.h>
+#include <GLFW/glfw3.h>
+#include <glad.h>
+#include <stack>
 
-Piece board[8][8];
-Color turn = Color::WHITE;
+PieceType board[8][8];
+Bitboard bitboard;
 
-void initBoard() {
+void initBoard(){
     for (int i = 0; i < 8; ++i)
       for (int j = 0; j < 8; ++j)
-        board[i][j] = {PieceType::NONE, Color::NO_COLOR};
+        board[i][j] = NONE;
   
-    board[7][0] = {PieceType::qROOK, Color::WHITE};
-    board[7][1] = {PieceType::KNIGHT, Color::WHITE};
-    board[7][2] = {PieceType::BISHOP, Color::WHITE};
-    board[7][3] = {PieceType::QUEEN, Color::WHITE};
-    board[7][4] = {PieceType::KING, Color::WHITE};
-    board[7][5] = {PieceType::BISHOP, Color::WHITE};
-    board[7][6] = {PieceType::KNIGHT, Color::WHITE};
-    board[7][7] = {PieceType::kROOK, Color::WHITE};
+    board[7][0] = ROOK;
+    board[7][1] = KNIGHT;
+    board[7][2] = BISHOP;
+    board[7][3] = QUEEN;
+    board[7][4] = KING;
+    board[7][5] = BISHOP;
+    board[7][6] = KNIGHT;
+    board[7][7] = ROOK;
   
-    board[0][0] = {PieceType::qROOK, Color::BLACK};
-    board[0][1] = {PieceType::KNIGHT, Color::BLACK};
-    board[0][2] = {PieceType::BISHOP, Color::BLACK};
-    board[0][3] = {PieceType::QUEEN, Color::BLACK};
-    board[0][4] = {PieceType::KING, Color::BLACK};
-    board[0][5] = {PieceType::BISHOP, Color::BLACK};
-    board[0][6] = {PieceType::KNIGHT, Color::BLACK};
-    board[0][7] = {PieceType::kROOK, Color::BLACK};
+    board[0][0] = ROOK;
+    board[0][1] = KNIGHT;
+    board[0][2] = BISHOP;
+    board[0][3] = QUEEN;
+    board[0][4] = KING;
+    board[0][5] = BISHOP;
+    board[0][6] = KNIGHT;
+    board[0][7] = ROOK;
   
     for (int j = 0; j < 8; ++j){
-      board[6][j] = {PieceType::PAWN, Color::WHITE};
-      board[1][j] = {PieceType::PAWN, Color::BLACK};
+      board[6][j] = PAWN;
+      board[1][j] = PAWN;
     }
 }
 
-void generateBoard() {
+
+// not useful yet (obsolete)
+void generateBoard(){
   int idx = 0;
   float sq = 2.0f / 8.0f;
   for (int row = 0; row < 8; row++) {
@@ -77,6 +79,5 @@ void generateBoard() {
   glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void *)(2 * sizeof(float)));
   glEnableVertexAttribArray(1);
   glBindVertexArray(0);
-
   glGenVertexArrays(1, &pieceVAO);
 }

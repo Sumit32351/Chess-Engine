@@ -92,12 +92,13 @@ void generate_piecewise_moves(const BitBoard& bitboard, MoveList& moves_list){
 }
 
 void generate_pawn_moves(const BitBoard& bitboard, MoveList& moves_list){
-
     uint64_t pawns = bitboard.bitboards[bitboard.turn][PAWN];
-    uint64_t piece, attacks, to, from;
+    uint8_t piece, to, from;
+    uint64_t attacks;
+
     while(pawns){
         from = __builtin_ctzll(pawns);
-        attacks = LOOKUP :: generate_pawn_pseudo_legal_attacks(from, bitboard.PIECES[bitboard.turn], bitboard.PIECES[1-bitboard.turn], bitboard.turn);
+        attacks = LOOKUP :: generate_pawn_pseudo_legal_attack(from, bitboard.PIECES[bitboard.turn], bitboard.PIECES[1-bitboard.turn], bitboard.turn);
 
         uint64_t captures = attacks & bitboard.PIECES[1-bitboard.turn];
         uint64_t quiet = attacks & (~captures);
@@ -146,7 +147,7 @@ void generate_pawn_moves(const BitBoard& bitboard, MoveList& moves_list){
                 quiet ^= (quiet & KEEP_FILE[4]);
             }
 
-            //En-Passant capture - 
+            //En-Passant capture 
             if(bitboard.en_passant_square != NO_SQUARE && (LOOKUP::PAWN_ATTACKS[0][from]&(1ULL<<bitboard.en_passant_square)))
                 moves_list.push_back(generate_move(from, bitboard.en_passant_square, EN_PASSANT));
 
@@ -231,6 +232,9 @@ void generate_pawn_moves(const BitBoard& bitboard, MoveList& moves_list){
     }
 }
 
+uint16_t generate_move(uint8_t from, uint8_t to, uint8_t flag){
+    return ((from<<10) | (to<<4) | flag) ;
+}
 
 void GenerateMoves(const BitBoard& bitboard, MoveList& moves_list){
     generate_piecewise_moves<ROOK> (bitboard, moves_list);
