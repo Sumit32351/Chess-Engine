@@ -11,7 +11,6 @@ namespace LOOKUP{
     uint64_t KNIGHT_ATTACKS[64] = {0};
     uint64_t ROOK_ATTACKS[64][4096] = {{0}};
     uint64_t BISHOP_ATTACKS[64][512] = {{0}};
-    
     uint64_t PAWN_ATTACKS[2][64] = {{0}};
     /*
         Internal vairables
@@ -241,38 +240,39 @@ namespace LOOKUP{
     }
 
 
-    uint64_t generate_rook_attack(uint64_t piece, uint64_t ALL_PIECES){
+    uint64_t generate_rook_attack(uint8_t piece, uint64_t ALL_PIECES){
         uint64_t relevant_blockers = ALL_PIECES & ROOK_STATIC_MASK[piece];
         uint64_t Index = (ROOK_MAGIC[piece] * relevant_blockers) >> (64-ROOK_STATIC_MASK_LENGTH[piece]);
         return ROOK_ATTACKS[piece][Index];
     }
 
 
-    uint64_t generate_bishop_attack(uint64_t piece, uint64_t ALL_PIECES){
+    uint64_t generate_bishop_attack(uint8_t piece, uint64_t ALL_PIECES){
         uint64_t relevant_blockers = ALL_PIECES & BISHOP_STATIC_MASK[piece];
         uint64_t Index = (BISHOP_MAGIC[piece] * relevant_blockers) >(64-BISHOP_STATIC_MASK_LENGTH[piece]);
         return BISHOP_ATTACKS[piece][Index];
     }
 
-    uint64_t generate_queen_attack(uint64_t piece, uint64_t ALL_PIECES){
+    uint64_t generate_queen_attack(uint8_t piece, uint64_t ALL_PIECES){
         return generate_bishop_attack(piece, ALL_PIECES) | generate_rook_attack(piece, ALL_PIECES);
     }
 
 
-    uint64_t generate_pawn_pseudo_legal_attack(uint8_t piece, uint64_t FRIENDLY_PIECES, uint64_t ENEMY_PIECES, bool turn){
+    uint64_t pawn_pseudo_legal_attack(uint8_t piece, uint64_t FRIENDLY_PIECES, uint64_t ENEMY_PIECES, bool turn){
+        // move possible iff there is enemy piece/no piece
         uint64_t legal_moves = PAWN_ATTACKS[turn][piece] & (~FRIENDLY_PIECES);
         
+        // step forward moves if the piece there is not black
         if(turn == 0){
-            legal_moves &= (piece >> 8) & ENEMY_PIECES;
-            legal_moves &= (piece >> 16) & (piece >> 8) & ENEMY_PIECES;
-        }else{
-            legal_moves &= (piece << 8) & ENEMY_PIECES;
-            legal_moves &= (piece <<16) & (piece<<8) & ENEMY_PIECES;
+            legal_moves &= ~((piece >> 8) & ENEMY_PIECES);  //enemy piece not present at that 
+            legal_moves &= (~(piece >> 16) & ENEMY_PIECES) & (~((piece >> 8) & ENEMY_PIECES)); // enemy piece not at this and previous position 
+        } else {
+            legal_moves &= ~((piece << 8) & ENEMY_PIECES);
+            legal_moves &= ~((piece <<16)  & ENEMY_PIECES) & (~((piece << 8) & ENEMY_PIECES));
         }
 
         return legal_moves;
     }
-
 
     uint64_t pseudo_legal_attack(u_int64_t TABLE_ATTACK, uint64_t FRIENDLY_PIECES){
         return TABLE_ATTACK & (~FRIENDLY_PIECES);

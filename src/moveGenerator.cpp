@@ -31,7 +31,7 @@ void generate_piecewise_moves(const BitBoard& bitboard, MoveList& moves_list){
     uint64_t enemy_pieces = bitboard.PIECES[1-bitboard.turn];
    
     while(pieces){
-        uint64_t from = __builtin_ctzll(pieces);
+        uint8_t from = __builtin_ctzll(pieces);
         uint64_t attacks = 0;
 
         if constexpr (PieceType == ROOK)
@@ -87,7 +87,7 @@ void generate_piecewise_moves(const BitBoard& bitboard, MoveList& moves_list){
             }
         }
         
-        uint64_t to = 0;
+        uint8_t to = 0;
         uint64_t capture_squares = attacks & enemy_pieces, empty_squares = attacks & (~enemy_pieces);
         while(capture_squares){
             to = __builtin_ctzll(capture_squares);
@@ -112,10 +112,10 @@ void generate_pawn_moves(const BitBoard& bitboard, MoveList& moves_list){
 
     while(pawns){
         from = __builtin_ctzll(pawns);
-        attacks = LOOKUP :: generate_pawn_pseudo_legal_attack(from, bitboard.PIECES[bitboard.turn], bitboard.PIECES[1-bitboard.turn], bitboard.turn);
+        attacks = LOOKUP :: pawn_pseudo_legal_attack(from, bitboard.PIECES[bitboard.turn], bitboard.PIECES[1-bitboard.turn], bitboard.turn);
 
         uint64_t captures = attacks & bitboard.PIECES[1-bitboard.turn];
-        uint64_t quiet = attacks & (~captures);
+        uint64_t quiet = attacks^captures;
         uint64_t promotion_capture, promotion, to;
 
         //black pawn
@@ -154,16 +154,16 @@ void generate_pawn_moves(const BitBoard& bitboard, MoveList& moves_list){
                 uint64_t double_pawn_push_mask = quiet & KEEP_FILE[4];
 
                 while(double_pawn_push_mask){
-                    moves_list.push_back(encode_move(from, from >> 16, DOUBLE_PAWN_PUSH));
+                    moves_list.push_back(encode_move(from, from-16, DOUBLE_PAWN_PUSH));
                     double_pawn_push_mask &= 0;
                 }
 
                 quiet ^= (quiet & KEEP_FILE[4]);
             }
 
-            //En-Passant capture 
-            if(bitboard.en_passant_square != NO_SQUARE && (LOOKUP::PAWN_ATTACKS[0][from]&(1ULL<<bitboard.en_passant_square)))
-                moves_list.push_back(encode_move(from, bitboard.en_passant_square, EN_PASSANT));
+            //En-Passant capture (this is not part of attacks bitboard)
+            if(bitboard.en_passant_square != NO_SQUARE && (LOOKUP::PAWN_ATTACKS[0][from]&(1ULL<<bitboard.en_passant_square))) // no need to check for empty because en passsant sqaure is naturally empty by definiton
+                moves_list.push_back(encode_move(from, (uint8_t) bitboard.en_passant_square, EN_PASSANT));
 
             
             //quiet pawn push

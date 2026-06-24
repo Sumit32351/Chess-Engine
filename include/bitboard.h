@@ -1,6 +1,8 @@
 #pragma once
 #include <cstdlib>
 #include <array>
+#include <string_view>
+#include <cctype>
 
 enum Color{BLACK, WHITE, NO_COLOR};
 enum PieceType{ROOK, BISHOP, QUEEN, KNIGHT, KING, PAWN, NONE};
@@ -25,6 +27,8 @@ struct PastBoardState{
     PastBoardState(PieceType to_piece, uint8_t castling_rights, Square en_passant_square) : 
         en_passant_square(en_passant_square), castling_rights(castling_rights),
         piece(piece){};
+
+    PastBoardState() = default;
 };
 
 struct BitBoard{
@@ -44,6 +48,7 @@ struct BitBoard{
     bool is_square_attacked(Square square, bool color) const;
     bool MakeMove(uint16_t move);
     void UnMakeMove(uint16_t move);
+    void load_fen(std::string_view fen);
 };
 
 
@@ -85,5 +90,5 @@ public:
 
     inline const uint16_t* end() const{ 
         return &m_moves[0]+ m_count; 
-    }
+    }  
 };

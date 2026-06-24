@@ -1,7 +1,5 @@
-#include <cstdlib>
 #include <iostream>
-
-#include "bitboard.h"
+#include "perft.h"
 #include "moveGenerator.h"
 
 

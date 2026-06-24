@@ -1,0 +1,4 @@
+1. Which is more cpu cycles consuming - a single while loop with single iteration or a single if statement for same.
+
+2. Is speed up bw uin32_t and uint64_t any significant?
+
