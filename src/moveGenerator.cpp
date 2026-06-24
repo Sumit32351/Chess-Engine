@@ -1,6 +1,7 @@
+#include "moveGenerator.h"
 #include "lookup.h"
-#include "bitboard.h"
 #include "masks.h"
+#include "iostream"
 #include <vector>
 
 /*
@@ -34,60 +35,73 @@ void generate_piecewise_moves(const BitBoard& bitboard, MoveList& moves_list){
         uint64_t attacks = 0;
 
         if constexpr (PieceType == ROOK)
-            attacks = LOOKUP::generate_pseudo_legal_attack(LOOKUP::generate_rook_attack(from, bitboard.ALL_PIECES), friendly_pieces);
+            attacks = LOOKUP::pseudo_legal_attack(LOOKUP::generate_rook_attack(from, bitboard.ALL_PIECES), friendly_pieces);
 
         else if constexpr(PieceType == BISHOP)
-            attacks = LOOKUP::generate_pseudo_legal_attack(LOOKUP::generate_bishop_attack(from, bitboard.ALL_PIECES), friendly_pieces)
+            attacks = LOOKUP::pseudo_legal_attack(LOOKUP::generate_bishop_attack(from, bitboard.ALL_PIECES), friendly_pieces)
 
         else if constexpr (PieceType == QUEEN)
-            attacks =  LOOKUP::generate_pseudo_legal_attack(LOOKUP::generate_bishop_attack(from, bitboard.ALL_PIECES), friendly_pieces)|
-            LOOKUP::generate_pseudo_legal_attack(LOOKUP::generate_rook_attack(from, bitboard.ALL_PIECES), friendly_pieces);
+            attacks =  LOOKUP::pseudo_legal_attack(LOOKUP::generate_bishop_attack(from, bitboard.ALL_PIECES), friendly_pieces)|
+            LOOKUP::pseudo_legal_attack(LOOKUP::generate_rook_attack(from, bitboard.ALL_PIECES), friendly_pieces);
 
         else if constexpr (PieceType == KNIGHT)
-            attacks = LOOKUP::generate_pseudo_legal_attack(LOOKUP::ROOK_ATTACKS[from], friendly_pieces);
+            attacks = LOOKUP::pseudo_legal_attack(LOOKUP::ROOK_ATTACKS[from], friendly_pieces);
 
         else{
-            attacks = LOOKUP::generate_pseudo_legal_attack(LOOKUP::KING_ATTACKS[from], friendly_pieces);
+            attacks = LOOKUP::pseudo_legal_attack(LOOKUP::KING_ATTACKS[from], friendly_pieces);
 
             if(bitboard.turn == 0)
             {
-                if((bitboard.castling_rights&(1ULL)) && (bitboard.ALL_PIECES & QUEEN_SIDE_CASTLE_POSSIBLE) == 0)
-                    moves_list.push_back(generate_move(60, 58, QUEEN_SIDE_CASTLE));
+                if((bitboard.castling_rights&(1ULL)) && (bitboard.ALL_PIECES & (QUEEN_SIDE_CASTLE_POSSIBLE<<56)) == 0 && 
+                    !bitboard.is_square_attacked(E8,0)  &&  !bitboard.is_square_attacked(D8, 0)  && 
+                    !bitboard.is_square_attacked(C8,0)   
+                )
+
+                    moves_list.push_back(encode_move(60, 58, QUEEN_SIDE_CASTLE));
                 
 
 
-                if(bitboard.castling_rights&(2ULL))
-                    moves_list.push_back(generate_move(60, 62, KING_SIDE_CASTLE));
+                if( bitboard.castling_rights&(2ULL) && (bitboard.ALL_PIECES & (KING_SIDE_CASTLE_POSSIBLE<<56)) && 
+                    !bitboard.is_square_attacked(E8,0)  &&  !bitboard.is_square_attacked(F8, 0)  && 
+                    !bitboard.is_square_attacked(G8,0)    
+                )
+
+                    moves_list.push_back(encode_move(60, 62, KING_SIDE_CASTLE));
                 
             }
             else
             {
-                if(bitboard.castling_rights&(4ULL))
-                    moves_list.push_back(generate_move(4, 2, QUEEN_SIDE_CASTLE));
+                if(bitboard.castling_rights&(4ULL) && (bitboard.ALL_PIECES & QUEEN_SIDE_CASTLE_POSSIBLE) == 0 &&
+                    !bitboard.is_square_attacked(E1,1)  &&  !bitboard.is_square_attacked(D1,1)  && 
+                    !bitboard.is_square_attacked(C1,1)
+                )
+                    moves_list.push_back(encode_move(4, 2, QUEEN_SIDE_CASTLE));
 
 
-                if(bitboard.castling_rights&(8ULL))
-                    moves_list.push_back(generate_move(4, 6, KING_SIDE_CASTLE));
+                if(bitboard.castling_rights&(8ULL) && (bitboard.ALL_PIECES & KING_SIDE_CASTLE_POSSIBLE) == 0 && 
+                    !bitboard.is_square_attacked(E1,0)  &&  !bitboard.is_square_attacked(F1, 0)  && 
+                    !bitboard.is_square_attacked(G1,0) 
+                )
+                    moves_list.push_back(encode_move(4, 6, KING_SIDE_CASTLE));
                 
             }
         }
         
-
         uint64_t to = 0;
         uint64_t capture_squares = attacks & enemy_pieces, empty_squares = attacks & (~enemy_pieces);
         while(capture_squares){
             to = __builtin_ctzll(capture_squares);
-            moves_list.push_back(generate_move(from, to, 4));
-            capture_squares ^= (1ULL<<to);
+            moves_list.push_back(encode_move(from, to, 4));
+            capture_squares ^= 1ULL<<to;
         }
 
         while(empty_squares){
             to = __builtin_ctzll(empty_squares);
-            moves_list.push_back(generate_move(from, to, 0));
-            empty_squares ^= (1ULL<<to);
+            moves_list.push_back(encode_move(from, to, 0));
+            empty_squares ^= 1ULL<<to;
         }
 
-        pieces ^= (1ULL<<from);
+        pieces ^= 1ULL<<from;
     }
 }
 
@@ -115,10 +129,10 @@ void generate_pawn_moves(const BitBoard& bitboard, MoveList& moves_list){
             //promtion+capture 
             while(promotion_capture){
                 to = __builtin_ctzll(promotion_capture);
-                moves_list.push_back(generate_move(from, to, CAPTURE_PROMOTE_TO_BISHOP));
-                moves_list.push_back(generate_move(from, to, CAPTURE_PROMOTE_TO_QUEEN));
-                moves_list.push_back(generate_move(from, to, CAPTURE_PROMOTE_TO_KNIGHT));
-                moves_list.push_back(generate_move(from, to, CAPTURE_PROMOTE_TO_ROOK));
+                moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_BISHOP));
+                moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_QUEEN));
+                moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_KNIGHT));
+                moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_ROOK));
 
                 promotion_capture ^= (1ULL<<to);
             }
@@ -127,10 +141,10 @@ void generate_pawn_moves(const BitBoard& bitboard, MoveList& moves_list){
             //promotion only
             while(promotion){
                 to = __builtin_ctzll(promotion);
-                moves_list.push_back(generate_move(from, to, PROMOTE_TO_BISHOP));
-                moves_list.push_back(generate_move(from, to, PROMOTE_TO_QUEEN));
-                moves_list.push_back(generate_move(from, to, PROMOTE_TO_KNIGHT));
-                moves_list.push_back(generate_move(from, to, PROMOTE_TO_ROOK));
+                moves_list.push_back(encode_move(from, to, PROMOTE_TO_BISHOP));
+                moves_list.push_back(encode_move(from, to, PROMOTE_TO_QUEEN));
+                moves_list.push_back(encode_move(from, to, PROMOTE_TO_KNIGHT));
+                moves_list.push_back(encode_move(from, to, PROMOTE_TO_ROOK));
 
                 promotion ^= (1ULL<<to);
             }
@@ -140,7 +154,7 @@ void generate_pawn_moves(const BitBoard& bitboard, MoveList& moves_list){
                 uint64_t double_pawn_push_mask = quiet & KEEP_FILE[4];
 
                 while(double_pawn_push_mask){
-                    moves_list.push_back(generate_move(from, from >> 16, DOUBLE_PAWN_PUSH));
+                    moves_list.push_back(encode_move(from, from >> 16, DOUBLE_PAWN_PUSH));
                     double_pawn_push_mask &= 0;
                 }
 
@@ -149,20 +163,20 @@ void generate_pawn_moves(const BitBoard& bitboard, MoveList& moves_list){
 
             //En-Passant capture 
             if(bitboard.en_passant_square != NO_SQUARE && (LOOKUP::PAWN_ATTACKS[0][from]&(1ULL<<bitboard.en_passant_square)))
-                moves_list.push_back(generate_move(from, bitboard.en_passant_square, EN_PASSANT));
+                moves_list.push_back(encode_move(from, bitboard.en_passant_square, EN_PASSANT));
 
             
             //quiet pawn push
             while(quiet){
                 to = __builtin_ctzll(quiet);
-                moves_list.push_back(generate_move(from, to, QUIET_MOVE));
+                moves_list.push_back(encode_move(from, to, QUIET_MOVE));
                 quiet ^= (1ULL<<to);
             }
 
             //standard capture
             while(captures){
                 to = __builtin_ctzll(captures);
-                moves_list.push_back(generate_move(from, to, STANDARD_CAPTURE));
+                moves_list.push_back(encode_move(from, to, STANDARD_CAPTURE));
                 captures ^= (1ULL<<to);
             }
 
@@ -178,10 +192,10 @@ void generate_pawn_moves(const BitBoard& bitboard, MoveList& moves_list){
             //promtion +capture
             while(promotion_capture){
                 to = __builtin_ctzll(promotion_capture);
-                moves_list.push_back(generate_move(from, to, CAPTURE_PROMOTE_TO_BISHOP));
-                moves_list.push_back(generate_move(from, to, CAPTURE_PROMOTE_TO_QUEEN));
-                moves_list.push_back(generate_move(from, to, CAPTURE_PROMOTE_TO_KNIGHT));
-                moves_list.push_back(generate_move(from, to, CAPTURE_PROMOTE_TO_ROOK));
+                moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_BISHOP));
+                moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_QUEEN));
+                moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_KNIGHT));
+                moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_ROOK));
 
                 promotion_capture ^= (1ULL<<to);
             }
@@ -190,10 +204,10 @@ void generate_pawn_moves(const BitBoard& bitboard, MoveList& moves_list){
             //promotion only
             while(promotion){
                 to = __builtin_ctzll(promotion);
-                moves_list.push_back(generate_move(from, to, PROMOTE_TO_BISHOP));
-                moves_list.push_back(generate_move(from, to, PROMOTE_TO_QUEEN));
-                moves_list.push_back(generate_move(from, to, PROMOTE_TO_KNIGHT));
-                moves_list.push_back(generate_move(from, to, PROMOTE_TO_ROOK));
+                moves_list.push_back(encode_move(from, to, PROMOTE_TO_BISHOP));
+                moves_list.push_back(encode_move(from, to, PROMOTE_TO_QUEEN));
+                moves_list.push_back(encode_move(from, to, PROMOTE_TO_KNIGHT));
+                moves_list.push_back(encode_move(from, to, PROMOTE_TO_ROOK));
 
                 promotion ^= (1ULL<<to);
             }
@@ -203,7 +217,7 @@ void generate_pawn_moves(const BitBoard& bitboard, MoveList& moves_list){
                 uint64_t double_pawn_push_mask = quiet & KEEP_FILE[4];
 
                 while(double_pawn_push_mask){
-                    moves_list.push_back(generate_move(from, from >> 16, DOUBLE_PAWN_PUSH));
+                    moves_list.push_back(encode_move(from, from >> 16, DOUBLE_PAWN_PUSH));
                     double_pawn_push_mask &= 0;
                 }
 
@@ -212,28 +226,34 @@ void generate_pawn_moves(const BitBoard& bitboard, MoveList& moves_list){
 
             //En-Passant capture (notice en_passant_square is active iff previous pawn was moved 2 steps and current pawn is next to it so en passant sqaure is always empty so no need to check for other pieces there.)
             if(bitboard.en_passant_square != NO_SQUARE && (LOOKUP::PAWN_ATTACKS[1][from]&(1ULL<<bitboard.en_passant_square)))
-                moves_list.push_back(generate_move(from, bitboard.en_passant_square, EN_PASSANT));
+                moves_list.push_back(encode_move(from, bitboard.en_passant_square, EN_PASSANT));
 
             
             //quiet pawn push
             while(quiet){
                 to = __builtin_ctzll(quiet);
-                moves_list.push_back(generate_move(from, to, QUIET_MOVE));
+                moves_list.push_back(encode_move(from, to, QUIET_MOVE));
                 quiet ^= (1ULL<<to);
             }
 
             //standard capture
             while(captures){
                 to = __builtin_ctzll(captures);
-                moves_list.push_back(generate_move(from, to, STANDARD_CAPTURE));
+                moves_list.push_back(encode_move(from, to, STANDARD_CAPTURE));
                 captures ^= (1ULL<<to);
             }
         }
     }
 }
 
-uint16_t generate_move(uint8_t from, uint8_t to, uint8_t flag){
+uint16_t encode_move(uint8_t from, uint8_t to, uint8_t flag){
     return ((from<<10) | (to<<4) | flag) ;
+}
+
+void print_move(uint16_t move){
+    std::cout<< static_cast<Square>((move & from_mask)>>10) <<" -> "<< 
+                static_cast<Square>((move & to_mask)>>4) << "   "<<
+                static_cast<Flag>(move&flag_mask)<<'\n';
 }
 
 void GenerateMoves(const BitBoard& bitboard, MoveList& moves_list){

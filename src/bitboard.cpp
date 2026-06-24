@@ -40,7 +40,9 @@ bool BitBoard::MakeMove(uint16_t move){
     for(int i=0; i<6; ++i)
         if(bitboards[1-turn][i]&(1ULL<<to)) to_piece = static_cast<PieceType>(i);
 
-    state_stack.push(PastBoardState(to_piece, castling_rights, en_passant_square));
+    
+    state_stack[stack_ptr] = PastBoardState(to_piece, castling_rights, en_passant_square);
+    stack_ptr++;
 
     bitboards[turn][from_piece] ^= 1ULL<<from;
 
@@ -143,8 +145,8 @@ void BitBoard::UnMakeMove(uint16_t move){
     uint16_t from = (move & from_mask)>>10, to = (move & to_mask)>>4;
     Flag flag = static_cast<Flag> (move & flag_mask);
     
-    PastBoardState pastState(state_stack.top());
-    state_stack.pop();
+    stack_ptr--;
+    PastBoardState pastState(state_stack[stack_ptr]);
     turn ^= 1;
     // This can be further optimized
     // To piece set to sentinel value initially

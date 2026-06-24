@@ -17,22 +17,6 @@ enum Square : int {
     NO_SQUARE
 };
 
-
-struct BitBoard{
-    uint64_t bitboards[2][6];
-    uint64_t PIECES[2];
-    uint64_t ALL_PIECES;
-    bool turn;
-    Square en_passant_square;   
-    uint8_t castling_rights = 15; // all rights present
-
-    bool is_square_attacked(Square square, bool color) const;
-    bool MakeMove(uint16_t move);
-    void UnMakeMove(uint16_t move);
-};
-
-
-//capture past state of board (only necessary flags)
 struct PastBoardState{
     PieceType piece;
     uint8_t castling_rights;
@@ -43,11 +27,31 @@ struct PastBoardState{
         piece(piece){};
 };
 
+struct BitBoard{
+    uint64_t bitboards[2][6];
+    uint64_t PIECES[2];
+    uint64_t ALL_PIECES;
+    bool turn;
+    Square en_passant_square;   
+    uint8_t castling_rights = 15; // all rights present
+
+    /*
+        Dont extern these as these are used internally only
+    */
+    PastBoardState state_stack[1024];
+    uint16_t stack_ptr = 0;
+
+    bool is_square_attacked(Square square, bool color) const;
+    bool MakeMove(uint16_t move);
+    void UnMakeMove(uint16_t move);
+};
+
+
 
 class MoveList{
 private:
     uint16_t m_moves[256];
-    uint8_t m_count = -1;
+    uint8_t m_count = 0;
 
 public:
     static constexpr int MAX_MOVES = 256;
@@ -82,6 +86,4 @@ public:
     inline const uint16_t* end() const{ 
         return &m_moves[0]+ m_count; 
     }
-
 };
-
