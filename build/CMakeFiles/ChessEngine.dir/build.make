@@ -72,38 +72,24 @@ include CMakeFiles/ChessEngine.dir/flags.make
 CMakeFiles/ChessEngine.dir/codegen:
 .PHONY : CMakeFiles/ChessEngine.dir/codegen
 
-CMakeFiles/ChessEngine.dir/src/main.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
-CMakeFiles/ChessEngine.dir/src/main.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/main.cpp
-CMakeFiles/ChessEngine.dir/src/main.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/ChessEngine.dir/src/main.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/main.cpp.o -MF CMakeFiles/ChessEngine.dir/src/main.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/main.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/main.cpp"
+CMakeFiles/ChessEngine.dir/src/bitboard.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
+CMakeFiles/ChessEngine.dir/src/bitboard.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/bitboard.cpp
+CMakeFiles/ChessEngine.dir/src/bitboard.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/ChessEngine.dir/src/bitboard.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/bitboard.cpp.o -MF CMakeFiles/ChessEngine.dir/src/bitboard.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/bitboard.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/bitboard.cpp"
 
-CMakeFiles/ChessEngine.dir/src/main.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ChessEngine.dir/src/main.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/main.cpp" > CMakeFiles/ChessEngine.dir/src/main.cpp.i
+CMakeFiles/ChessEngine.dir/src/bitboard.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ChessEngine.dir/src/bitboard.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/bitboard.cpp" > CMakeFiles/ChessEngine.dir/src/bitboard.cpp.i
 
-CMakeFiles/ChessEngine.dir/src/main.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/main.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/main.cpp" -o CMakeFiles/ChessEngine.dir/src/main.cpp.s
-
-CMakeFiles/ChessEngine.dir/src/glad.c.o: CMakeFiles/ChessEngine.dir/flags.make
-CMakeFiles/ChessEngine.dir/src/glad.c.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/glad.c
-CMakeFiles/ChessEngine.dir/src/glad.c.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_2) "Building C object CMakeFiles/ChessEngine.dir/src/glad.c.o"
-	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/glad.c.o -MF CMakeFiles/ChessEngine.dir/src/glad.c.o.d -o CMakeFiles/ChessEngine.dir/src/glad.c.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/glad.c"
-
-CMakeFiles/ChessEngine.dir/src/glad.c.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/ChessEngine.dir/src/glad.c.i"
-	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/glad.c" > CMakeFiles/ChessEngine.dir/src/glad.c.i
-
-CMakeFiles/ChessEngine.dir/src/glad.c.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/ChessEngine.dir/src/glad.c.s"
-	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/glad.c" -o CMakeFiles/ChessEngine.dir/src/glad.c.s
+CMakeFiles/ChessEngine.dir/src/bitboard.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/bitboard.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/bitboard.cpp" -o CMakeFiles/ChessEngine.dir/src/bitboard.cpp.s
 
 CMakeFiles/ChessEngine.dir/src/board.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
 CMakeFiles/ChessEngine.dir/src/board.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/board.cpp
 CMakeFiles/ChessEngine.dir/src/board.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/ChessEngine.dir/src/board.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/ChessEngine.dir/src/board.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/board.cpp.o -MF CMakeFiles/ChessEngine.dir/src/board.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/board.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/board.cpp"
 
 CMakeFiles/ChessEngine.dir/src/board.cpp.i: cmake_force
@@ -114,122 +100,38 @@ CMakeFiles/ChessEngine.dir/src/board.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/board.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/board.cpp" -o CMakeFiles/ChessEngine.dir/src/board.cpp.s
 
-CMakeFiles/ChessEngine.dir/src/callbacks.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
-CMakeFiles/ChessEngine.dir/src/callbacks.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/callbacks.cpp
-CMakeFiles/ChessEngine.dir/src/callbacks.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/ChessEngine.dir/src/callbacks.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/callbacks.cpp.o -MF CMakeFiles/ChessEngine.dir/src/callbacks.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/callbacks.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/callbacks.cpp"
+CMakeFiles/ChessEngine.dir/src/glad.c.o: CMakeFiles/ChessEngine.dir/flags.make
+CMakeFiles/ChessEngine.dir/src/glad.c.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/glad.c
+CMakeFiles/ChessEngine.dir/src/glad.c.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Building C object CMakeFiles/ChessEngine.dir/src/glad.c.o"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/glad.c.o -MF CMakeFiles/ChessEngine.dir/src/glad.c.o.d -o CMakeFiles/ChessEngine.dir/src/glad.c.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/glad.c"
 
-CMakeFiles/ChessEngine.dir/src/callbacks.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ChessEngine.dir/src/callbacks.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/callbacks.cpp" > CMakeFiles/ChessEngine.dir/src/callbacks.cpp.i
+CMakeFiles/ChessEngine.dir/src/glad.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/ChessEngine.dir/src/glad.c.i"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/glad.c" > CMakeFiles/ChessEngine.dir/src/glad.c.i
 
-CMakeFiles/ChessEngine.dir/src/callbacks.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/callbacks.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/callbacks.cpp" -o CMakeFiles/ChessEngine.dir/src/callbacks.cpp.s
+CMakeFiles/ChessEngine.dir/src/glad.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/ChessEngine.dir/src/glad.c.s"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/glad.c" -o CMakeFiles/ChessEngine.dir/src/glad.c.s
 
-CMakeFiles/ChessEngine.dir/src/constants.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
-CMakeFiles/ChessEngine.dir/src/constants.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/constants.cpp
-CMakeFiles/ChessEngine.dir/src/constants.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/ChessEngine.dir/src/constants.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/constants.cpp.o -MF CMakeFiles/ChessEngine.dir/src/constants.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/constants.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/constants.cpp"
+CMakeFiles/ChessEngine.dir/src/lookup.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
+CMakeFiles/ChessEngine.dir/src/lookup.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/lookup.cpp
+CMakeFiles/ChessEngine.dir/src/lookup.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/ChessEngine.dir/src/lookup.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/lookup.cpp.o -MF CMakeFiles/ChessEngine.dir/src/lookup.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/lookup.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/lookup.cpp"
 
-CMakeFiles/ChessEngine.dir/src/constants.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ChessEngine.dir/src/constants.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/constants.cpp" > CMakeFiles/ChessEngine.dir/src/constants.cpp.i
+CMakeFiles/ChessEngine.dir/src/lookup.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ChessEngine.dir/src/lookup.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/lookup.cpp" > CMakeFiles/ChessEngine.dir/src/lookup.cpp.i
 
-CMakeFiles/ChessEngine.dir/src/constants.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/constants.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/constants.cpp" -o CMakeFiles/ChessEngine.dir/src/constants.cpp.s
-
-CMakeFiles/ChessEngine.dir/src/legal.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
-CMakeFiles/ChessEngine.dir/src/legal.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/legal.cpp
-CMakeFiles/ChessEngine.dir/src/legal.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/ChessEngine.dir/src/legal.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/legal.cpp.o -MF CMakeFiles/ChessEngine.dir/src/legal.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/legal.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/legal.cpp"
-
-CMakeFiles/ChessEngine.dir/src/legal.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ChessEngine.dir/src/legal.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/legal.cpp" > CMakeFiles/ChessEngine.dir/src/legal.cpp.i
-
-CMakeFiles/ChessEngine.dir/src/legal.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/legal.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/legal.cpp" -o CMakeFiles/ChessEngine.dir/src/legal.cpp.s
-
-CMakeFiles/ChessEngine.dir/src/moves.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
-CMakeFiles/ChessEngine.dir/src/moves.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/moves.cpp
-CMakeFiles/ChessEngine.dir/src/moves.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/ChessEngine.dir/src/moves.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/moves.cpp.o -MF CMakeFiles/ChessEngine.dir/src/moves.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/moves.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/moves.cpp"
-
-CMakeFiles/ChessEngine.dir/src/moves.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ChessEngine.dir/src/moves.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/moves.cpp" > CMakeFiles/ChessEngine.dir/src/moves.cpp.i
-
-CMakeFiles/ChessEngine.dir/src/moves.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/moves.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/moves.cpp" -o CMakeFiles/ChessEngine.dir/src/moves.cpp.s
-
-CMakeFiles/ChessEngine.dir/src/piece.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
-CMakeFiles/ChessEngine.dir/src/piece.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/piece.cpp
-CMakeFiles/ChessEngine.dir/src/piece.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/ChessEngine.dir/src/piece.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/piece.cpp.o -MF CMakeFiles/ChessEngine.dir/src/piece.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/piece.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/piece.cpp"
-
-CMakeFiles/ChessEngine.dir/src/piece.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ChessEngine.dir/src/piece.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/piece.cpp" > CMakeFiles/ChessEngine.dir/src/piece.cpp.i
-
-CMakeFiles/ChessEngine.dir/src/piece.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/piece.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/piece.cpp" -o CMakeFiles/ChessEngine.dir/src/piece.cpp.s
-
-CMakeFiles/ChessEngine.dir/src/shader.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
-CMakeFiles/ChessEngine.dir/src/shader.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/shader.cpp
-CMakeFiles/ChessEngine.dir/src/shader.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/ChessEngine.dir/src/shader.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/shader.cpp.o -MF CMakeFiles/ChessEngine.dir/src/shader.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/shader.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/shader.cpp"
-
-CMakeFiles/ChessEngine.dir/src/shader.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ChessEngine.dir/src/shader.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/shader.cpp" > CMakeFiles/ChessEngine.dir/src/shader.cpp.i
-
-CMakeFiles/ChessEngine.dir/src/shader.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/shader.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/shader.cpp" -o CMakeFiles/ChessEngine.dir/src/shader.cpp.s
-
-CMakeFiles/ChessEngine.dir/src/render.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
-CMakeFiles/ChessEngine.dir/src/render.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/render.cpp
-CMakeFiles/ChessEngine.dir/src/render.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/ChessEngine.dir/src/render.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/render.cpp.o -MF CMakeFiles/ChessEngine.dir/src/render.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/render.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/render.cpp"
-
-CMakeFiles/ChessEngine.dir/src/render.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ChessEngine.dir/src/render.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/render.cpp" > CMakeFiles/ChessEngine.dir/src/render.cpp.i
-
-CMakeFiles/ChessEngine.dir/src/render.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/render.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/render.cpp" -o CMakeFiles/ChessEngine.dir/src/render.cpp.s
-
-CMakeFiles/ChessEngine.dir/src/variables.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
-CMakeFiles/ChessEngine.dir/src/variables.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/variables.cpp
-CMakeFiles/ChessEngine.dir/src/variables.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/ChessEngine.dir/src/variables.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/variables.cpp.o -MF CMakeFiles/ChessEngine.dir/src/variables.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/variables.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/variables.cpp"
-
-CMakeFiles/ChessEngine.dir/src/variables.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ChessEngine.dir/src/variables.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/variables.cpp" > CMakeFiles/ChessEngine.dir/src/variables.cpp.i
-
-CMakeFiles/ChessEngine.dir/src/variables.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/variables.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/variables.cpp" -o CMakeFiles/ChessEngine.dir/src/variables.cpp.s
+CMakeFiles/ChessEngine.dir/src/lookup.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/lookup.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/lookup.cpp" -o CMakeFiles/ChessEngine.dir/src/lookup.cpp.s
 
 CMakeFiles/ChessEngine.dir/src/memory.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
 CMakeFiles/ChessEngine.dir/src/memory.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/memory.cpp
 CMakeFiles/ChessEngine.dir/src/memory.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/ChessEngine.dir/src/memory.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/ChessEngine.dir/src/memory.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/memory.cpp.o -MF CMakeFiles/ChessEngine.dir/src/memory.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/memory.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/memory.cpp"
 
 CMakeFiles/ChessEngine.dir/src/memory.cpp.i: cmake_force
@@ -240,40 +142,90 @@ CMakeFiles/ChessEngine.dir/src/memory.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/memory.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/memory.cpp" -o CMakeFiles/ChessEngine.dir/src/memory.cpp.s
 
+CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
+CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/moveGenerator.cpp
+CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.o -MF CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/moveGenerator.cpp"
+
+CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/moveGenerator.cpp" > CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.i
+
+CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/moveGenerator.cpp" -o CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.s
+
+CMakeFiles/ChessEngine.dir/src/perft.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
+CMakeFiles/ChessEngine.dir/src/perft.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/perft.cpp
+CMakeFiles/ChessEngine.dir/src/perft.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/ChessEngine.dir/src/perft.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/perft.cpp.o -MF CMakeFiles/ChessEngine.dir/src/perft.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/perft.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/perft.cpp"
+
+CMakeFiles/ChessEngine.dir/src/perft.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ChessEngine.dir/src/perft.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/perft.cpp" > CMakeFiles/ChessEngine.dir/src/perft.cpp.i
+
+CMakeFiles/ChessEngine.dir/src/perft.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/perft.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/perft.cpp" -o CMakeFiles/ChessEngine.dir/src/perft.cpp.s
+
+CMakeFiles/ChessEngine.dir/src/test.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
+CMakeFiles/ChessEngine.dir/src/test.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/test.cpp
+CMakeFiles/ChessEngine.dir/src/test.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/ChessEngine.dir/src/test.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/test.cpp.o -MF CMakeFiles/ChessEngine.dir/src/test.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/test.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/test.cpp"
+
+CMakeFiles/ChessEngine.dir/src/test.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ChessEngine.dir/src/test.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/test.cpp" > CMakeFiles/ChessEngine.dir/src/test.cpp.i
+
+CMakeFiles/ChessEngine.dir/src/test.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/test.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/test.cpp" -o CMakeFiles/ChessEngine.dir/src/test.cpp.s
+
+CMakeFiles/ChessEngine.dir/src/utils.cpp.o: CMakeFiles/ChessEngine.dir/flags.make
+CMakeFiles/ChessEngine.dir/src/utils.cpp.o: /Users/sumitchadgal/Desktop/Chess\ Engine/src/utils.cpp
+CMakeFiles/ChessEngine.dir/src/utils.cpp.o: CMakeFiles/ChessEngine.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/ChessEngine.dir/src/utils.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ChessEngine.dir/src/utils.cpp.o -MF CMakeFiles/ChessEngine.dir/src/utils.cpp.o.d -o CMakeFiles/ChessEngine.dir/src/utils.cpp.o -c "/Users/sumitchadgal/Desktop/Chess Engine/src/utils.cpp"
+
+CMakeFiles/ChessEngine.dir/src/utils.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ChessEngine.dir/src/utils.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/sumitchadgal/Desktop/Chess Engine/src/utils.cpp" > CMakeFiles/ChessEngine.dir/src/utils.cpp.i
+
+CMakeFiles/ChessEngine.dir/src/utils.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ChessEngine.dir/src/utils.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/sumitchadgal/Desktop/Chess Engine/src/utils.cpp" -o CMakeFiles/ChessEngine.dir/src/utils.cpp.s
+
 # Object files for target ChessEngine
 ChessEngine_OBJECTS = \
-"CMakeFiles/ChessEngine.dir/src/main.cpp.o" \
-"CMakeFiles/ChessEngine.dir/src/glad.c.o" \
+"CMakeFiles/ChessEngine.dir/src/bitboard.cpp.o" \
 "CMakeFiles/ChessEngine.dir/src/board.cpp.o" \
-"CMakeFiles/ChessEngine.dir/src/callbacks.cpp.o" \
-"CMakeFiles/ChessEngine.dir/src/constants.cpp.o" \
-"CMakeFiles/ChessEngine.dir/src/legal.cpp.o" \
-"CMakeFiles/ChessEngine.dir/src/moves.cpp.o" \
-"CMakeFiles/ChessEngine.dir/src/piece.cpp.o" \
-"CMakeFiles/ChessEngine.dir/src/shader.cpp.o" \
-"CMakeFiles/ChessEngine.dir/src/render.cpp.o" \
-"CMakeFiles/ChessEngine.dir/src/variables.cpp.o" \
-"CMakeFiles/ChessEngine.dir/src/memory.cpp.o"
+"CMakeFiles/ChessEngine.dir/src/glad.c.o" \
+"CMakeFiles/ChessEngine.dir/src/lookup.cpp.o" \
+"CMakeFiles/ChessEngine.dir/src/memory.cpp.o" \
+"CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.o" \
+"CMakeFiles/ChessEngine.dir/src/perft.cpp.o" \
+"CMakeFiles/ChessEngine.dir/src/test.cpp.o" \
+"CMakeFiles/ChessEngine.dir/src/utils.cpp.o"
 
 # External object files for target ChessEngine
 ChessEngine_EXTERNAL_OBJECTS =
 
-ChessEngine: CMakeFiles/ChessEngine.dir/src/main.cpp.o
-ChessEngine: CMakeFiles/ChessEngine.dir/src/glad.c.o
+ChessEngine: CMakeFiles/ChessEngine.dir/src/bitboard.cpp.o
 ChessEngine: CMakeFiles/ChessEngine.dir/src/board.cpp.o
-ChessEngine: CMakeFiles/ChessEngine.dir/src/callbacks.cpp.o
-ChessEngine: CMakeFiles/ChessEngine.dir/src/constants.cpp.o
-ChessEngine: CMakeFiles/ChessEngine.dir/src/legal.cpp.o
-ChessEngine: CMakeFiles/ChessEngine.dir/src/moves.cpp.o
-ChessEngine: CMakeFiles/ChessEngine.dir/src/piece.cpp.o
-ChessEngine: CMakeFiles/ChessEngine.dir/src/shader.cpp.o
-ChessEngine: CMakeFiles/ChessEngine.dir/src/render.cpp.o
-ChessEngine: CMakeFiles/ChessEngine.dir/src/variables.cpp.o
+ChessEngine: CMakeFiles/ChessEngine.dir/src/glad.c.o
+ChessEngine: CMakeFiles/ChessEngine.dir/src/lookup.cpp.o
 ChessEngine: CMakeFiles/ChessEngine.dir/src/memory.cpp.o
+ChessEngine: CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.o
+ChessEngine: CMakeFiles/ChessEngine.dir/src/perft.cpp.o
+ChessEngine: CMakeFiles/ChessEngine.dir/src/test.cpp.o
+ChessEngine: CMakeFiles/ChessEngine.dir/src/utils.cpp.o
 ChessEngine: CMakeFiles/ChessEngine.dir/build.make
 ChessEngine: /opt/homebrew/lib/libglfw.3.4.dylib
 ChessEngine: CMakeFiles/ChessEngine.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_13) "Linking CXX executable ChessEngine"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_10) "Linking CXX executable ChessEngine"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/ChessEngine.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

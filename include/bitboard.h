@@ -20,13 +20,14 @@ enum Square : int {
 };
 
 struct PastBoardState{
-    PieceType piece;
+    PieceType piece = NONE;
     uint8_t castling_rights;
     Square en_passant_square;
+    uint8_t halfmove;
 
-    PastBoardState(PieceType to_piece, uint8_t castling_rights, Square en_passant_square) : 
+    PastBoardState(PieceType to_piece, uint8_t castling_rights, Square en_passant_square, uint8_t halfmove) : 
         en_passant_square(en_passant_square), castling_rights(castling_rights),
-        piece(piece){};
+        piece(to_piece), halfmove(halfmove){};
 
     PastBoardState() = default;
 };
@@ -38,13 +39,19 @@ struct BitBoard{
     bool turn;
     Square en_passant_square;   
     uint8_t castling_rights = 15; // all rights present
+    uint8_t halfmove = 0;
+    uint16_t fullmove = 0;
 
     /*
         Dont extern these as these are used internally only
     */
+
+    PieceType board[64];
+    Color color[64];
     PastBoardState state_stack[1024];
     uint16_t stack_ptr = 0;
 
+    void init_board();
     bool is_square_attacked(Square square, bool color) const;
     bool MakeMove(uint16_t move);
     void UnMakeMove(uint16_t move);

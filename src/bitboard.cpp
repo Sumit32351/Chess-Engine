@@ -1,4 +1,3 @@
-#include <stack>
 #include "bitboard.h"
 #include "lookup.h"
 #include "utils.h"
@@ -10,33 +9,38 @@
 // FEN parser 
 
 void BitBoard::load_fen(std::string_view fen) {
-    // 1. Wipe the board state completely clean
+    // 1. Wipe the bitboard state completely clean
     for (int i = 0; i < 2; ++i) {
         for (int j = 0; j < 6; ++j) {
             bitboards[i][j] = 0ULL;
         }
         PIECES[i] = 0ULL;
     }
-
     ALL_PIECES = 0ULL;
     castling_rights = 0;
-    en_passant_square = NO_SQUARE; // Assuming 64 represents NO_SQUARE
-    stack_ptr = 0;        // Reset the history stack
+    en_passant_square = NO_SQUARE; 
+    stack_ptr = 0; 
+
+    // --- NEW: Wipe the Mailbox arrays ---
+    for (int i = 0; i < 64; ++i) {
+        board[i] = NONE;
+        this->color[i] = NO_COLOR;
+    }
 
     int rank = 7;
     int file = 0;
     size_t i = 0;
 
-    //Psrt 1: Piece Placement
-    while (i < fen.length() && fen[i] != ' '){
+    // --- Phase 1: Piece Placement ---
+    while (i < fen.length() && fen[i] != ' ') {
         char c = fen[i++];
         
         if (c == '/'){
             rank--;
             file = 0;
-        }else if (std::isdigit(c)){
+        } else if (std::isdigit(c)) {
             file += (c - '0'); 
-        }else{
+        } else {
             Color color = std::islower(c) ? BLACK : WHITE; 
             PieceType piece = NONE;
             char type = std::tolower(c);
@@ -50,9 +54,15 @@ void BitBoard::load_fen(std::string_view fen) {
                 case 'k': piece = KING; break;
             }
 
-            if (piece != NONE){
+            if (piece != NONE) {
                 int square = rank * 8 + file;
+                
+                // Set the piece on the bitboard
                 bitboards[color][piece] |= (1ULL << square);
+                
+                // --- NEW: Set the piece and color on the Mailbox arrays ---
+                board[square] = piece;
+                this->color[square] = color;
             }
             file++;
         }
@@ -60,58 +70,45 @@ void BitBoard::load_fen(std::string_view fen) {
 
     i++; // Skip the space
 
-    // Phase 2: Active Color 
-    // Update to match your Color enum
-    turn = (fen[i++] == 'w') ? WHITE : BLACK;
+    // --- Phase 2: Active Color ---
+    turn = (fen[i++] == 'w') ? WHITE : BLACK; 
     i++; // Skip the space
 
-    //Phase 3: Castling Rights
+    // --- Phase 3: Castling Rights ---
     while (i < fen.length() && fen[i] != ' ') {
         char c = fen[i++];
         switch (c) {
-            case 'K': castling_rights |= 1; break; // White Kingside  (bit 0)
-            case 'Q': castling_rights |= 2; break; // White Queenside (bit 1)
-            case 'k': castling_rights |= 4; break; // Black Kingside  (bit 2)
-            case 'q': castling_rights |= 8; break; // Black Queenside (bit 3)
+            case 'K': castling_rights |= 1; break; // White Kingside
+            case 'Q': castling_rights |= 2; break; // White Queenside
+            case 'k': castling_rights |= 4; break; // Black Kingside
+            case 'q': castling_rights |= 8; break; // Black Queenside
             case '-': break;
         }
     }
     
     i++; // Skip the space
 
-    //Phase 4: En Passant Target Square
+    // --- Phase 4: En Passant Target Square ---
     if (fen[i] == '-') {
         en_passant_square = NO_SQUARE;
         i++;
     } else {
         int f = fen[i++] - 'a'; // Convert 'a'-'h' to 0-7
         int r = fen[i++] - '1'; // Convert '1'-'8' to 0-7
-        en_passant_square = static_cast<Square>(r*8 + f);
+        en_passant_square = static_cast<Square>(r * 8 + f);
     }
 
-    //Phase 5 & 6: Halfmove and Fullmove
     i++; // Skip space
     
-    int halfmove = 0;
-    while (i < fen.length() && fen[i] != ' ') {
-        halfmove = halfmove * 10 + (fen[i++] - '0');
-    }
+    // Phase 5 & 6 (Halfmove/Fullmove) left out here as they are optional for Perft, 
+    // but you can add them back in if you are tracking them!
 
-    // board.fifty_move_counter = halfmove; 
-    
-    i++; // Skip space
-
-    int fullmove = 0;
-    while (i < fen.length() && fen[i] != ' ') {
-        fullmove = fullmove * 10 + (fen[i++] - '0');
-    }
-
-    //Phase 7: Update Occupancy Masks
+    // --- Phase 7: Update Occupancy Masks ---
     for (int p = 0; p < 6; ++p) {
-        PIECES[0] |= bitboards[0][p];
-        PIECES[1] |= bitboards[1][p];
+        PIECES[WHITE] |= bitboards[WHITE][p];
+        PIECES[BLACK] |= bitboards[BLACK][p];
     }
-    ALL_PIECES = PIECES[0] | PIECES[1];
+    ALL_PIECES = PIECES[WHITE] | PIECES[BLACK];
 }
 
 
@@ -125,6 +122,41 @@ void BitBoard::load_fen(std::string_view fen) {
     Unoptimized
 */
 
+void BitBoard::init_board(){
+    for(int i=0; i<64; ++i){
+      board[i] = NONE;
+      color[i] = NO_COLOR;
+    }
+
+    board[56] = ROOK;
+    board[57] = KNIGHT;
+    board[58] = BISHOP;
+    board[59] = QUEEN;
+    board[60] = KING;
+    board[61] = BISHOP;
+    board[62] = KNIGHT;
+    board[63] = ROOK;
+  
+    board[0] = ROOK;
+    board[1] = KNIGHT;
+    board[2] = BISHOP;
+    board[3] = QUEEN;
+    board[4] = KING;
+    board[5] = BISHOP;
+    board[6] = KNIGHT;
+    board[7] = ROOK;
+  
+    for (int j = 0; j < 8; ++j){
+      board[8+j] = PAWN;
+      board[48+j] = PAWN;
+      color[j] = WHITE;
+      color[8+j] = WHITE;
+      color[48+j] = BLACK;
+      color[56+j] = BLACK;
+    }
+};
+
+
 bool BitBoard::is_square_attacked(Square square, bool color) const {
     uint64_t knight_attack = LOOKUP::KNIGHT_ATTACKS[square] & bitboards[1-color][KNIGHT];
     uint64_t rook_attack = LOOKUP::generate_rook_attack(square, ALL_PIECES) & (bitboards[1-color][ROOK] | bitboards[1-color][QUEEN]);
@@ -135,124 +167,130 @@ bool BitBoard::is_square_attacked(Square square, bool color) const {
 }
 
 
-
-
 bool BitBoard::MakeMove(uint16_t move){
-
-    uint16_t from = move & from_mask, to = to_mask&move;
+    
+    uint8_t from = (move & from_mask)>>10 , to = (to_mask&move)>>4;
     Flag flag = static_cast<Flag> (move & flag_mask);
     
+    //Find directly from board representation    
+    PieceType to_piece = board[to], from_piece = board[from];
+    
+    state_stack[stack_ptr] = PastBoardState(to_piece, castling_rights, en_passant_square, halfmove);
     stack_ptr++;
-    
-    // This can be further optimized
-    // To piece set to sentinel value initially
-    PieceType to_piece = NONE, from_piece;
-    for(int i=0; i<6; ++i)
-        if(bitboards[turn][i]&(1ULL<<from)) from_piece = static_cast<PieceType>(i);
-    
-    for(int i=0; i<6; ++i)
-        if(bitboards[1-turn][i]&(1ULL<<to)) to_piece = static_cast<PieceType>(i);
+    halfmove++;
 
-    
-    state_stack[stack_ptr] = PastBoardState(to_piece, castling_rights, en_passant_square);
-    stack_ptr++;
-
+    //Erase piece from_piece in current position
     bitboards[turn][from_piece] ^= 1ULL<<from;
+    board[from] = NONE;
+    color[from] = NO_COLOR; 
 
 
     //Update castling rights
-    if(from_piece == KING) castling_rights &= ~(3<<(turn<<1));
+    if(from_piece == KING) 
+        castling_rights &= ~(3<<(turn<<1));
+    else if(from_piece == ROOK){
 
-    if(from_piece == ROOK){
         if(from%8 == 0) castling_rights &= ~(1<<(turn<<1));
         else castling_rights &= ~(2<<(turn<<1));
+
     }
 
 
-    switch (flag){
+    if(from_piece == PAWN || color[to] == 1-turn) 
+        halfmove = 0;
 
+
+    switch (flag){
         case QUIET_MOVE:
-            bitboards[turn][from_piece] ^= 1ULL<<to;
             break;
 
         case DOUBLE_PAWN_PUSH:
-            bitboards[turn][from_piece] ^= 1ULL<<to;
             if(turn == 0) en_passant_square = static_cast<Square>(to+8);
             else en_passant_square = static_cast<Square> (to-8);
             break;
 
         case KING_SIDE_CASTLE:
-            bitboards[turn][KING] ^= 1ULL<<to;
             bitboards[turn][ROOK] ^= 1ULL<<(to+1);
             bitboards[turn][ROOK] ^= 1ULL<<(to-1);
             castling_rights ^= 3 << (2*turn);
             break;
 
         case QUEEN_SIDE_CASTLE:
-            bitboards[turn][KING] ^= 1ULL<<to;
             bitboards[turn][ROOK] ^= 1ULL<<(to+1);
             bitboards[turn][ROOK] ^= 1ULL<<(to-2);
             castling_rights ^= 3 << (2*turn);
             break;
 
         case STANDARD_CAPTURE:
-            bitboards[turn][from_piece] ^= 1ULL<<to;
             bitboards[1-turn][to_piece] ^= 1ULL<<to;
             break;
 
         case EN_PASSANT:
-            bitboards[turn][PAWN] ^= 1ULL<<to;
-            if(turn == 0) bitboards[1-turn][PAWN] ^= 1ULL<<(to-8);
+            board[en_passant_square] = NONE;
+            color[en_passant_square] = NO_COLOR;
+
+            if(turn == 0) bitboards[1-turn][PAWN] ^= 1ULL<<(to-8);  // turn is black ->capture black en passant
             else bitboards[1-turn][PAWN] ^= 1ULL<<(to+8);
             en_passant_square = NO_SQUARE;
-
             break;
 
         case PROMOTE_TO_KNIGHT:
-            bitboards[turn][KNIGHT] ^= 1ULL<<to;
+            from_piece = KNIGHT;
             break;
 
         case PROMOTE_TO_BISHOP:
-            bitboards[turn][BISHOP] ^= 1ULL<<to;
+            from_piece = BISHOP;
             break;
 
         case PROMOTE_TO_ROOK:
-            bitboards[turn][ROOK] ^= 1ULL<<to;
+            from_piece = ROOK;
             break;
 
         case PROMOTE_TO_QUEEN:
-            bitboards[turn][QUEEN] ^= 1ULL<<to;
+            from_piece = QUEEN;
             break;
 
         case CAPTURE_PROMOTE_TO_BISHOP:
-            bitboards[turn][BISHOP] ^= 1ULL<<to; 
+            from_piece = BISHOP;
             bitboards[1-turn][to_piece] ^= 1ULL<<to;
             break;
 
         case CAPTURE_PROMOTE_TO_KNIGHT:
-            bitboards[turn][KNIGHT] ^= 1ULL<<to; 
+            from_piece = KNIGHT;
             bitboards[1-turn][to_piece] ^= 1ULL<<to;
             break;
 
         case CAPTURE_PROMOTE_TO_ROOK:
-            bitboards[turn][ROOK] ^= 1ULL<<to; 
+            from_piece = ROOK;
             bitboards[1-turn][to_piece] ^= 1ULL<<to;
             break;
 
         default:
-            bitboards[turn][QUEEN] ^= 1ULL<<to; 
+            from_piece = QUEEN;
             bitboards[1-turn][to_piece] ^= 1ULL<<to;
     }
-    
-    if(is_square_attacked(static_cast<Square> (bitboards[turn][KING]), turn)){
+
+    bitboards[turn][from_piece] ^= 1ULL<<to;
+    board[to] = from_piece;
+    color[to] = static_cast<Color>(turn);
+
+    PIECES[0] &= 0;
+    PIECES[1] &= 0;
+    for(int i=0; i<6; ++i){
+        PIECES[0] |= bitboards[0][i];
+        PIECES[1] |= bitboards[1][i];
+    }
+
+    ALL_PIECES = PIECES[0] | PIECES[1];
+    fullmove += (1^turn);
+    turn ^= 1;
+
+    if(is_square_attacked(static_cast<Square> (bitboards[turn^1][KING]), turn)){
         UnMakeMove(move);
         return false;
-    }
-    
-    turn ^= true;
+    }    
     return true;
 }
-
 
 
 
@@ -263,38 +301,56 @@ void BitBoard::UnMakeMove(uint16_t move){
     stack_ptr--;
     PastBoardState pastState(state_stack[stack_ptr]);
     turn ^= 1;
-    // This can be further optimized
-    // To piece set to sentinel value initially
-    PieceType to_piece = pastState.piece, from_piece;
     
+    // to_piece->captured piece, from_piece -> final piece after moving
+    PieceType to_piece = pastState.piece, from_piece = board[to];
+    
+
+    //Empty the square we moved the piece to
+    bitboards[turn][from_piece] ^= 1ULL<<to;
+
+    //restore captured/empty sqaure we controlled
+    board[to] = to_piece;
+    if(to_piece != NONE){
+        color[to] = static_cast<Color>(1-turn);
+        bitboards[1-turn][to_piece] ^= 1ULL<<to;
+    }else 
+        color[to] = NO_COLOR;
+
+    
+    //halfmove 
+    halfmove = pastState.halfmove;
+    //fullmove
+    fullmove -= 1^turn;
+
     switch (flag){
 
-        case QUIET_MOVE :
-            from_piece = to_piece;
-            bitboards[turn][to_piece] ^= (1ULL<<to); 
-            break;
-
         case DOUBLE_PAWN_PUSH:
-            from_piece = to_piece;
-            bitboards[turn][from_piece] ^= 1ULL<<to;
-            en_passant_square = NO_SQUARE;
+        
+        case QUIET_MOVE:
             break;
 
         case KING_SIDE_CASTLE:
-            from_piece = to_piece;
-            
             if(turn == 0){
                 bitboards[turn][ROOK] ^= 1ULL<<61;
                 bitboards[turn][ROOK] ^= 1ULL<<63;
+                board[63] = ROOK;
+                color[63] = BLACK;
+                board[61] = NONE;
+                color[61] = NO_COLOR;
             }else{
                 bitboards[turn][ROOK] ^= 1ULL<<5;
                 bitboards[turn][ROOK] ^= 1ULL<<7;
+                board[7] = ROOK;
+                color[7] = BLACK;
+                board[5] = NONE;
+                color[5] = NO_COLOR;
             }
+
             break;
 
         case QUEEN_SIDE_CASTLE:
-            from_piece = to_piece;
-                
+            bitboards[turn][KING] &= 0;
             if(turn == 0){
                 bitboards[turn][ROOK] ^= (1ULL<<59);
                 bitboards[turn][ROOK] ^= 1ULL<<56;
@@ -305,64 +361,50 @@ void BitBoard::UnMakeMove(uint16_t move){
             break;
 
         case STANDARD_CAPTURE:
-            for(int i=0; i<6; ++i)
-                if(bitboards[turn][i]&(1ULL<<to)) from_piece = static_cast<PieceType>(i);
-            bitboards[turn][from_piece] ^= 1ULL<<to;
             break;
 
         case EN_PASSANT:
-            bitboards[turn][PAWN] ^= 1ULL<<to;
-            if(turn == 0)
-                bitboards[1^turn][PAWN] ^= 1ULL<<(to+8);
-            else
-                bitboards[1^turn][PAWN] ^= 1ULL<<(to-8);
-        
+            if(turn == 0){
+                bitboards[1^turn][PAWN] |= 1ULL<<(to+8);
+                board[to+8] = PAWN;
+                color[to+8] = static_cast<Color>(1^turn);
+            } else{
+                bitboards[1^turn][PAWN] |= 1ULL<<(to-8);
+                board[to-8] = PAWN;
+                color[to-8] = static_cast<Color>(1^turn);
+            }
             break;
 
         case PROMOTE_TO_KNIGHT:
-            bitboards[turn][KNIGHT] ^= 1ULL<<to;
-            from_piece = PAWN;
-            break;
 
         case PROMOTE_TO_BISHOP:
-            bitboards[turn][BISHOP] ^= 1ULL<<to;
-            from_piece = PAWN;
-            break;
 
         case PROMOTE_TO_ROOK:
-            bitboards[turn][ROOK] ^= 1ULL<<to;
-            from_piece = PAWN;
-            break;
 
         case PROMOTE_TO_QUEEN:
-            bitboards[turn][QUEEN] ^= 1ULL<<to;
-            from_piece = PAWN;
-            break;
-        
+    
         case CAPTURE_PROMOTE_TO_BISHOP:
-            bitboards[turn][BISHOP] ^= 1ULL<<to; 
-            bitboards[1-turn][to_piece] ^= 1ULL<<to;
-            from_piece = PAWN;
-            break;
-
+            
         case CAPTURE_PROMOTE_TO_KNIGHT:
-            bitboards[turn][KNIGHT] ^= 1ULL<<to; 
-            bitboards[1-turn][to_piece] ^= 1ULL<<to;
-            from_piece = PAWN;
-            break;
-
+            
         case CAPTURE_PROMOTE_TO_ROOK:
-            bitboards[turn][ROOK] ^= 1ULL<<to; 
-            bitboards[1-turn][to_piece] ^= 1ULL<<to;
-            from_piece = PAWN;
-            break;
 
         default:
-            bitboards[turn][QUEEN] ^= 1ULL<<to; 
-            bitboards[1-turn][to_piece] ^= 1ULL<<to;
             from_piece = PAWN;
     }
     
-    bitboards[turn][from_piece] ^= (1ULL<<from);
+    bitboards[turn][from_piece] |= (1ULL<<from);
+    board[from] = from_piece;
+    color[from] = static_cast<Color>(turn);
+
     castling_rights = pastState.castling_rights;
+
+    PIECES[0] &= 0;
+    PIECES[1] &= 0;
+    for(int i=0; i<6; ++i){
+        PIECES[0] |= bitboards[0][i];
+        PIECES[1] |= bitboards[1][i];
+    }
+
+    ALL_PIECES = PIECES[0] | PIECES[1];
 }

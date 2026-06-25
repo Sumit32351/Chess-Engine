@@ -10,18 +10,15 @@ find_package(glfw3 REQUIRED)
 
 # All your source files
 add_executable(ChessEngine
-    src/main.cpp
-    src/glad.c
+    src/bitboard.cpp
     src/board.cpp
-    src/callbacks.cpp
-    src/constants.cpp
-    src/legal.cpp
-    src/moves.cpp
-    src/piece.cpp
-    src/shader.cpp
-    src/render.cpp
-    src/variables.cpp
+    src/glad.c
+    src/lookup.cpp
     src/memory.cpp
+    src/moveGenerator.cpp
+    src/perft.cpp
+    src/test.cpp
+    src/utils.cpp
 )
 
 target_include_directories(ChessEngine PRIVATE

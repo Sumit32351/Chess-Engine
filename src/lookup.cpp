@@ -1,6 +1,6 @@
 #include <cstdlib>
 #include <vector>
-
+#include <iostream>
 #include "lookup.h"
 #include "masks.h"
 #include "utils.h"
@@ -265,7 +265,7 @@ namespace LOOKUP{
         // step forward moves if the piece there is not black
         if(turn == 0){
             legal_moves &= ~((piece >> 8) & ENEMY_PIECES);  //enemy piece not present at that 
-            legal_moves &= (~(piece >> 16) & ENEMY_PIECES) & (~((piece >> 8) & ENEMY_PIECES)); // enemy piece not at this and previous position 
+            legal_moves &= (~(piece >> 16) & ENEMY_PIECES) & (~((piece >> 8) & ENEMY_PIECES)); // enemy piece not at 
         } else {
             legal_moves &= ~((piece << 8) & ENEMY_PIECES);
             legal_moves &= ~((piece <<16)  & ENEMY_PIECES) & (~((piece << 8) & ENEMY_PIECES));
@@ -277,4 +277,29 @@ namespace LOOKUP{
     uint64_t pseudo_legal_attack(u_int64_t TABLE_ATTACK, uint64_t FRIENDLY_PIECES){
         return TABLE_ATTACK & (~FRIENDLY_PIECES);
     }    
+
+    void init(){
+        initialize_king_moves();
+        std::cout << "Initialized king attack table\n";
+        initialize_knight_moves();
+        std::cout << "Initialized knight attack table\n";
+        initialize_pawn_moves();
+        std::cout << "Initialized pawn attack table\n";
+        generate_rook_static_masks();
+        std::cout<< "Initialized rook static masks\n";
+        generate_bishop_static_masks();
+        std::cout<< "Initialized bishop static masks\n";
+        generate_rook_occupancy_masks();
+        std::cout<< "Initialized rook occupancy masks\n";
+        generate_bishop_occupancy_masks();
+        std::cout<<"Initialized bishop occupancy masks\n";
+        generate_rook_magic_number();
+        std::cout<<"Initialized rook magic number\n";
+        generate_bishop_magic_number();
+        std::cout<<"Initialized bishop magic number\n";
+        generate_rook_attack_table();
+        std::cout<< "Initialized rook attack tables\n";
+        generate_bishop_attack_table();
+        std::cout << "Initialized bishop attack tables\n";
+    }
 }

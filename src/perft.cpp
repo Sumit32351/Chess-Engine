@@ -5,16 +5,17 @@
 
 uint64_t perft(int depth, BitBoard& board) {
     // Base Case: If we reach the target depth, this is 1 valid leaf node.
-    if (depth == 0) 
+    if (depth <= 0) 
         return 1ULL;
     
 
     MoveList list;
     GenerateMoves(board, list); // Fill the pseudo-legal moves
     uint64_t nodes = 0;
-
+    std::cout<< "movelist generated\n";
     for (int i = 0; i < list.size(); ++i) {
-        uint16_t move = list[i];
+        
+        uint16_t move = list[i] ;
         
         // 1. Make the move. If it leaves our King in check, MakeMove undoes it 
         // internally and returns false. We just skip it.

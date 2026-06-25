@@ -129,6 +129,30 @@ ChessEngine/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/build
 .PHONY : ChessEngine/fast
 
+src/bitboard.o: src/bitboard.cpp.o
+.PHONY : src/bitboard.o
+
+# target to build an object file
+src/bitboard.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/bitboard.cpp.o
+.PHONY : src/bitboard.cpp.o
+
+src/bitboard.i: src/bitboard.cpp.i
+.PHONY : src/bitboard.i
+
+# target to preprocess a source file
+src/bitboard.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/bitboard.cpp.i
+.PHONY : src/bitboard.cpp.i
+
+src/bitboard.s: src/bitboard.cpp.s
+.PHONY : src/bitboard.s
+
+# target to generate assembly for a file
+src/bitboard.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/bitboard.cpp.s
+.PHONY : src/bitboard.cpp.s
+
 src/board.o: src/board.cpp.o
 .PHONY : src/board.o
 
@@ -152,54 +176,6 @@ src/board.s: src/board.cpp.s
 src/board.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/board.cpp.s
 .PHONY : src/board.cpp.s
-
-src/callbacks.o: src/callbacks.cpp.o
-.PHONY : src/callbacks.o
-
-# target to build an object file
-src/callbacks.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/callbacks.cpp.o
-.PHONY : src/callbacks.cpp.o
-
-src/callbacks.i: src/callbacks.cpp.i
-.PHONY : src/callbacks.i
-
-# target to preprocess a source file
-src/callbacks.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/callbacks.cpp.i
-.PHONY : src/callbacks.cpp.i
-
-src/callbacks.s: src/callbacks.cpp.s
-.PHONY : src/callbacks.s
-
-# target to generate assembly for a file
-src/callbacks.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/callbacks.cpp.s
-.PHONY : src/callbacks.cpp.s
-
-src/constants.o: src/constants.cpp.o
-.PHONY : src/constants.o
-
-# target to build an object file
-src/constants.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/constants.cpp.o
-.PHONY : src/constants.cpp.o
-
-src/constants.i: src/constants.cpp.i
-.PHONY : src/constants.i
-
-# target to preprocess a source file
-src/constants.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/constants.cpp.i
-.PHONY : src/constants.cpp.i
-
-src/constants.s: src/constants.cpp.s
-.PHONY : src/constants.s
-
-# target to generate assembly for a file
-src/constants.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/constants.cpp.s
-.PHONY : src/constants.cpp.s
 
 src/glad.o: src/glad.c.o
 .PHONY : src/glad.o
@@ -225,53 +201,29 @@ src/glad.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/glad.c.s
 .PHONY : src/glad.c.s
 
-src/legal.o: src/legal.cpp.o
-.PHONY : src/legal.o
+src/lookup.o: src/lookup.cpp.o
+.PHONY : src/lookup.o
 
 # target to build an object file
-src/legal.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/legal.cpp.o
-.PHONY : src/legal.cpp.o
+src/lookup.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/lookup.cpp.o
+.PHONY : src/lookup.cpp.o
 
-src/legal.i: src/legal.cpp.i
-.PHONY : src/legal.i
-
-# target to preprocess a source file
-src/legal.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/legal.cpp.i
-.PHONY : src/legal.cpp.i
-
-src/legal.s: src/legal.cpp.s
-.PHONY : src/legal.s
-
-# target to generate assembly for a file
-src/legal.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/legal.cpp.s
-.PHONY : src/legal.cpp.s
-
-src/main.o: src/main.cpp.o
-.PHONY : src/main.o
-
-# target to build an object file
-src/main.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/main.cpp.o
-.PHONY : src/main.cpp.o
-
-src/main.i: src/main.cpp.i
-.PHONY : src/main.i
+src/lookup.i: src/lookup.cpp.i
+.PHONY : src/lookup.i
 
 # target to preprocess a source file
-src/main.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/main.cpp.i
-.PHONY : src/main.cpp.i
+src/lookup.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/lookup.cpp.i
+.PHONY : src/lookup.cpp.i
 
-src/main.s: src/main.cpp.s
-.PHONY : src/main.s
+src/lookup.s: src/lookup.cpp.s
+.PHONY : src/lookup.s
 
 # target to generate assembly for a file
-src/main.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/main.cpp.s
-.PHONY : src/main.cpp.s
+src/lookup.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/lookup.cpp.s
+.PHONY : src/lookup.cpp.s
 
 src/memory.o: src/memory.cpp.o
 .PHONY : src/memory.o
@@ -297,125 +249,101 @@ src/memory.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/memory.cpp.s
 .PHONY : src/memory.cpp.s
 
-src/moves.o: src/moves.cpp.o
-.PHONY : src/moves.o
+src/moveGenerator.o: src/moveGenerator.cpp.o
+.PHONY : src/moveGenerator.o
 
 # target to build an object file
-src/moves.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/moves.cpp.o
-.PHONY : src/moves.cpp.o
+src/moveGenerator.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.o
+.PHONY : src/moveGenerator.cpp.o
 
-src/moves.i: src/moves.cpp.i
-.PHONY : src/moves.i
+src/moveGenerator.i: src/moveGenerator.cpp.i
+.PHONY : src/moveGenerator.i
 
 # target to preprocess a source file
-src/moves.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/moves.cpp.i
-.PHONY : src/moves.cpp.i
+src/moveGenerator.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.i
+.PHONY : src/moveGenerator.cpp.i
 
-src/moves.s: src/moves.cpp.s
-.PHONY : src/moves.s
+src/moveGenerator.s: src/moveGenerator.cpp.s
+.PHONY : src/moveGenerator.s
 
 # target to generate assembly for a file
-src/moves.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/moves.cpp.s
-.PHONY : src/moves.cpp.s
+src/moveGenerator.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/moveGenerator.cpp.s
+.PHONY : src/moveGenerator.cpp.s
 
-src/piece.o: src/piece.cpp.o
-.PHONY : src/piece.o
+src/perft.o: src/perft.cpp.o
+.PHONY : src/perft.o
 
 # target to build an object file
-src/piece.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/piece.cpp.o
-.PHONY : src/piece.cpp.o
+src/perft.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/perft.cpp.o
+.PHONY : src/perft.cpp.o
 
-src/piece.i: src/piece.cpp.i
-.PHONY : src/piece.i
+src/perft.i: src/perft.cpp.i
+.PHONY : src/perft.i
 
 # target to preprocess a source file
-src/piece.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/piece.cpp.i
-.PHONY : src/piece.cpp.i
+src/perft.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/perft.cpp.i
+.PHONY : src/perft.cpp.i
 
-src/piece.s: src/piece.cpp.s
-.PHONY : src/piece.s
+src/perft.s: src/perft.cpp.s
+.PHONY : src/perft.s
 
 # target to generate assembly for a file
-src/piece.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/piece.cpp.s
-.PHONY : src/piece.cpp.s
+src/perft.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/perft.cpp.s
+.PHONY : src/perft.cpp.s
 
-src/render.o: src/render.cpp.o
-.PHONY : src/render.o
+src/test.o: src/test.cpp.o
+.PHONY : src/test.o
 
 # target to build an object file
-src/render.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/render.cpp.o
-.PHONY : src/render.cpp.o
+src/test.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/test.cpp.o
+.PHONY : src/test.cpp.o
 
-src/render.i: src/render.cpp.i
-.PHONY : src/render.i
+src/test.i: src/test.cpp.i
+.PHONY : src/test.i
 
 # target to preprocess a source file
-src/render.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/render.cpp.i
-.PHONY : src/render.cpp.i
+src/test.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/test.cpp.i
+.PHONY : src/test.cpp.i
 
-src/render.s: src/render.cpp.s
-.PHONY : src/render.s
+src/test.s: src/test.cpp.s
+.PHONY : src/test.s
 
 # target to generate assembly for a file
-src/render.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/render.cpp.s
-.PHONY : src/render.cpp.s
+src/test.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/test.cpp.s
+.PHONY : src/test.cpp.s
 
-src/shader.o: src/shader.cpp.o
-.PHONY : src/shader.o
+src/utils.o: src/utils.cpp.o
+.PHONY : src/utils.o
 
 # target to build an object file
-src/shader.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/shader.cpp.o
-.PHONY : src/shader.cpp.o
+src/utils.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/utils.cpp.o
+.PHONY : src/utils.cpp.o
 
-src/shader.i: src/shader.cpp.i
-.PHONY : src/shader.i
-
-# target to preprocess a source file
-src/shader.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/shader.cpp.i
-.PHONY : src/shader.cpp.i
-
-src/shader.s: src/shader.cpp.s
-.PHONY : src/shader.s
-
-# target to generate assembly for a file
-src/shader.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/shader.cpp.s
-.PHONY : src/shader.cpp.s
-
-src/variables.o: src/variables.cpp.o
-.PHONY : src/variables.o
-
-# target to build an object file
-src/variables.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/variables.cpp.o
-.PHONY : src/variables.cpp.o
-
-src/variables.i: src/variables.cpp.i
-.PHONY : src/variables.i
+src/utils.i: src/utils.cpp.i
+.PHONY : src/utils.i
 
 # target to preprocess a source file
-src/variables.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/variables.cpp.i
-.PHONY : src/variables.cpp.i
+src/utils.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/utils.cpp.i
+.PHONY : src/utils.cpp.i
 
-src/variables.s: src/variables.cpp.s
-.PHONY : src/variables.s
+src/utils.s: src/utils.cpp.s
+.PHONY : src/utils.s
 
 # target to generate assembly for a file
-src/variables.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/variables.cpp.s
-.PHONY : src/variables.cpp.s
+src/utils.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ChessEngine.dir/build.make CMakeFiles/ChessEngine.dir/src/utils.cpp.s
+.PHONY : src/utils.cpp.s
 
 # Help Target
 help:
@@ -426,42 +354,33 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... ChessEngine"
+	@echo "... src/bitboard.o"
+	@echo "... src/bitboard.i"
+	@echo "... src/bitboard.s"
 	@echo "... src/board.o"
 	@echo "... src/board.i"
 	@echo "... src/board.s"
-	@echo "... src/callbacks.o"
-	@echo "... src/callbacks.i"
-	@echo "... src/callbacks.s"
-	@echo "... src/constants.o"
-	@echo "... src/constants.i"
-	@echo "... src/constants.s"
 	@echo "... src/glad.o"
 	@echo "... src/glad.i"
 	@echo "... src/glad.s"
-	@echo "... src/legal.o"
-	@echo "... src/legal.i"
-	@echo "... src/legal.s"
-	@echo "... src/main.o"
-	@echo "... src/main.i"
-	@echo "... src/main.s"
+	@echo "... src/lookup.o"
+	@echo "... src/lookup.i"
+	@echo "... src/lookup.s"
 	@echo "... src/memory.o"
 	@echo "... src/memory.i"
 	@echo "... src/memory.s"
-	@echo "... src/moves.o"
-	@echo "... src/moves.i"
-	@echo "... src/moves.s"
-	@echo "... src/piece.o"
-	@echo "... src/piece.i"
-	@echo "... src/piece.s"
-	@echo "... src/render.o"
-	@echo "... src/render.i"
-	@echo "... src/render.s"
-	@echo "... src/shader.o"
-	@echo "... src/shader.i"
-	@echo "... src/shader.s"
-	@echo "... src/variables.o"
-	@echo "... src/variables.i"
-	@echo "... src/variables.s"
+	@echo "... src/moveGenerator.o"
+	@echo "... src/moveGenerator.i"
+	@echo "... src/moveGenerator.s"
+	@echo "... src/perft.o"
+	@echo "... src/perft.i"
+	@echo "... src/perft.s"
+	@echo "... src/test.o"
+	@echo "... src/test.i"
+	@echo "... src/test.s"
+	@echo "... src/utils.o"
+	@echo "... src/utils.i"
+	@echo "... src/utils.s"
 .PHONY : help
 
 
