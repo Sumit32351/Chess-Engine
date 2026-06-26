@@ -2,3 +2,4 @@
 
 2. Is speed up bw uin32_t and uint64_t any significant?
 
+3. Can a function accepting an argumnet, call a function that modifies that argument?

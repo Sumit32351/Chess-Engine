@@ -16,18 +16,25 @@ int main(){
     std::string line;
     
     BitBoard board;
-    board.init_board();
-    std::cout<<"Initilized bitboard\n";
+    board.init();
     int i=0;
+    std::vector<std::string> testcases;
     while (std::getline(file, line)){
-        i++;
-        board.load_fen(line);
-        std::cout<< perft(1, board)<< std::endl;
-        std::cout<<i<< std::endl;
+        testcases.push_back(line);
     }
+
+    while(i<5){
+        std::cout<< "For i = "<<i<< std::endl;
+        for (auto test : testcases){
+            board.load_fen(test);
+            std::cout<< perft(i , board)<< std::endl;
+        }
+        std::cout<<std::endl;
+        i++;
+    }
+
 
     std::cout<<"Test loop ended\n";
     file.close();
-
     return 0;
 }

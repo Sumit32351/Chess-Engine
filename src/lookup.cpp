@@ -7,17 +7,17 @@
 
 namespace LOOKUP{
     
-    uint64_t KING_ATTACKS[64] = {0};
-    uint64_t KNIGHT_ATTACKS[64] = {0};
-    uint64_t ROOK_ATTACKS[64][4096] = {{0}};
-    uint64_t BISHOP_ATTACKS[64][512] = {{0}};
-    uint64_t PAWN_ATTACKS[2][64] = {{0}};
+    uint64_t KING_ATTACKS[64] = {};
+    uint64_t KNIGHT_ATTACKS[64] = {};
+    uint64_t ROOK_ATTACKS[64][4096] = {};
+    uint64_t BISHOP_ATTACKS[64][512] = {};
+    uint64_t PAWN_ATTACKS[2][64] = {};
     /*
         Internal vairables
     */
 
-    uint64_t BISHOP_MAGIC[64];
-    uint64_t ROOK_MAGIC[64];
+    uint64_t ROOK_MAGIC[64]={};
+    uint64_t BISHOP_MAGIC[64] = {};
     uint64_t ROOK_STATIC_MASK[64] = {0};
     uint64_t BISHOP_STATIC_MASK[64] = {0};
     uint64_t ROOK_STATIC_MASK_LENGTH[64];
@@ -51,40 +51,34 @@ namespace LOOKUP{
         for(int i=0; i<64; ++i){
             uint64_t position = 1ULL<<i;
 
+            //2 vertical, 1hirizontal 
             KNIGHT_ATTACKS[i] |= (position & ERASE_FILE[7]) << 17;
             KNIGHT_ATTACKS[i] |= (position & ERASE_FILE[0]) << 15;
             KNIGHT_ATTACKS[i] |= (position & ERASE_FILE[7]) >> 15;
             KNIGHT_ATTACKS[i] |= (position & ERASE_FILE[0]) >> 17;
 
+            //2 horizontal, 1 vertical
             KNIGHT_ATTACKS[i] |= (position & ERASE_FILE[6] & ERASE_FILE[7]) << 10;
             KNIGHT_ATTACKS[i] |= (position & ERASE_FILE[6] & ERASE_FILE[7]) >> 6;
             KNIGHT_ATTACKS[i] |= (position & ERASE_FILE[0] & ERASE_FILE[1]) << 6;
             KNIGHT_ATTACKS[i] |= (position & ERASE_FILE[0] & ERASE_FILE[1]) >> 10;
-
         }
     }
 
+
     void initialize_pawn_moves(){
         for(int i=0; i<64; ++i){
-            uint64_t position = 1ULL<<i;
-
-            // white pawn attacks
-            PAWN_ATTACKS[1][i] |= position << 8;
+            uint64_t position = 1ULL << i;
+    
+            // White diagonal attacks only
             PAWN_ATTACKS[1][i] |= (position & ERASE_FILE[0]) << 7;
             PAWN_ATTACKS[1][i] |= (position & ERASE_FILE[7]) << 9;
-
-
-            //black pawn attacks
-            PAWN_ATTACKS[0][i] |= position >> 8;
+    
+            // Black diagonal attacks only
             PAWN_ATTACKS[0][i] |= (position & ERASE_FILE[7]) >> 7;
             PAWN_ATTACKS[0][i] |= (position & ERASE_FILE[0]) >> 9;
         }
-
-        //double pawn push
-        for(int i=0; i<8; ++i){
-            PAWN_ATTACKS[0][48+i] |= 1ULL<<(32+i);
-            PAWN_ATTACKS[1][8+i] |= 1ULL<<(24+i);
-        }
+        // No pushes or double pushes
     }
 
     /*
@@ -125,34 +119,46 @@ namespace LOOKUP{
     }
 
     void generate_rook_occupancy_masks(){
+        std::vector<uint8_t> set_bits;
+        uint64_t static_mask;
+
         for(int i=0; i<64; ++i){
-            std::vector<uint8_t> set_bits;
-    
-            for(uint8_t j=0; j<64; ++j)
-                if(ROOK_STATIC_MASK[i]& (1ULL<< j)) set_bits.push_back(j);
+            static_mask = ROOK_STATIC_MASK[i];
             
-            for(int j=0; j<(1ULL << set_bits.size()); ++j)
+            while(static_mask){
+                set_bits.push_back(__builtin_ctzll(static_mask));
+                static_mask ^= 1ULL<<(__builtin_ctzll(static_mask));
+            }
+
+            for(int j=0; j<1ULL << set_bits.size(); ++j)
                 ROOK_OCCUPANCY_MASK[i][j] |= generate_bitboard_from_position(set_bits, j);
             
+            set_bits.clear();
         }
     }
 
+
     void generate_bishop_occupancy_masks(){
+        std::vector<uint8_t> set_bits;
+        uint64_t static_mask;
+
         for(int i=0; i<64; ++i){
-            std::vector<uint8_t> set_bits;
-    
-            for(uint8_t j=0; j<64; ++j)
-                if(BISHOP_STATIC_MASK[i]& (1ULL<< j)) set_bits.push_back(j);
+            static_mask = BISHOP_STATIC_MASK[i];
+
+            while(static_mask){
+                set_bits.push_back(__builtin_ctzll(static_mask));
+                static_mask ^= 1ULL<<(__builtin_ctzll(static_mask));
+            }
             
             for(int j=0; j<(1ULL << set_bits.size()); ++j)
                 BISHOP_OCCUPANCY_MASK[i][j] |= generate_bitboard_from_position(set_bits, j);
             
+            set_bits.clear();
         }
     }
 
     
     void generate_rook_magic_number(){
-
         for(uint8_t i=0; i<64; ++i){
             bool found = false;
             
@@ -162,14 +168,14 @@ namespace LOOKUP{
                 std::vector<bool> Occupied(1ULL<<ROOK_STATIC_MASK_LENGTH[i], 0);
                 std::vector<uint64_t> Table(1ULL<<ROOK_STATIC_MASK_LENGTH[i], -1);
 
-                for(int j=0; j<(1ULL<<ROOK_STATIC_MASK_LENGTH[i]); ++j){
+                for(int j=0; j<1ULL<<ROOK_STATIC_MASK_LENGTH[i]; ++j){
                     uint64_t Index = (candidate * ROOK_OCCUPANCY_MASK[i][j]) >> (64-ROOK_STATIC_MASK_LENGTH[i]);
 
                     if(Occupied[Index] == false){
                         Occupied[Index] = true;
                         Table[Index] = generate_groundtruth_rook_attack_mask(ROOK_OCCUPANCY_MASK[i][j], i);
                     }else{
-
+        
                         if(Table[Index] != generate_groundtruth_rook_attack_mask(ROOK_OCCUPANCY_MASK[i][j], i))
                             break;
                         
@@ -233,7 +239,7 @@ namespace LOOKUP{
     void generate_bishop_attack_table(){
         for(int i=0; i<64; ++i){
             for(int j=0; j<(1ULL<<BISHOP_STATIC_MASK_LENGTH[i]); ++j){
-                uint64_t Index = (BISHOP_OCCUPANCY_MASK[i][j] & BISHOP_MAGIC[i]) >> (64 - BISHOP_STATIC_MASK_LENGTH[i]);
+                uint64_t Index = (BISHOP_OCCUPANCY_MASK[i][j] * BISHOP_MAGIC[i]) >> (64 - BISHOP_STATIC_MASK_LENGTH[i]);
                 BISHOP_ATTACKS[i][Index] = generate_groundtruth_bishop_attack_mask(BISHOP_OCCUPANCY_MASK[i][j], i);
             }
         }
@@ -249,7 +255,7 @@ namespace LOOKUP{
 
     uint64_t generate_bishop_attack(uint8_t piece, uint64_t ALL_PIECES){
         uint64_t relevant_blockers = ALL_PIECES & BISHOP_STATIC_MASK[piece];
-        uint64_t Index = (BISHOP_MAGIC[piece] * relevant_blockers) >(64-BISHOP_STATIC_MASK_LENGTH[piece]);
+        uint64_t Index = (BISHOP_MAGIC[piece] * relevant_blockers) >>(64-BISHOP_STATIC_MASK_LENGTH[piece]);
         return BISHOP_ATTACKS[piece][Index];
     }
 
@@ -258,25 +264,33 @@ namespace LOOKUP{
     }
 
 
-    uint64_t pawn_pseudo_legal_attack(uint8_t piece, uint64_t FRIENDLY_PIECES, uint64_t ENEMY_PIECES, bool turn){
-        // move possible iff there is enemy piece/no piece
-        uint64_t legal_moves = PAWN_ATTACKS[turn][piece] & (~FRIENDLY_PIECES);
-        
-        // step forward moves if the piece there is not black
-        if(turn == 0){
-            legal_moves &= ~((piece >> 8) & ENEMY_PIECES);  //enemy piece not present at that 
-            legal_moves &= (~(piece >> 16) & ENEMY_PIECES) & (~((piece >> 8) & ENEMY_PIECES)); // enemy piece not at 
-        } else {
-            legal_moves &= ~((piece << 8) & ENEMY_PIECES);
-            legal_moves &= ~((piece <<16)  & ENEMY_PIECES) & (~((piece << 8) & ENEMY_PIECES));
+    uint64_t pawn_pseudo_legal_moves(uint8_t square, uint64_t friendly, uint64_t enemy, bool turn){
+        uint64_t moves = 0;
+        uint64_t all = friendly | enemy;
+        uint64_t pos = 1ULL << square;
+    
+        // Diagonal capture iff enemy is present
+        moves |= PAWN_ATTACKS[turn][square] & enemy;
+    
+        // Single push only if square ahead is empty
+        uint64_t single_push = (turn == 1) ? (pos << 8) : (pos >> 8);
+        single_push &= ~all;
+        moves |= single_push;
+    
+        // Double push iff single push possible and on starting rank
+        if(single_push){
+            uint64_t double_push = (turn == 1) ? (single_push<<8) : (single_push>>8);
+            uint64_t start_rank  = (turn == 1) ? KEEP_RANK[1] : KEEP_RANK[6];
+            if(pos & start_rank)
+                moves |= double_push & (~all);
         }
 
-        return legal_moves;
+        return moves;
     }
 
-    uint64_t pseudo_legal_attack(u_int64_t TABLE_ATTACK, uint64_t FRIENDLY_PIECES){
-        return TABLE_ATTACK & (~FRIENDLY_PIECES);
-    }    
+    uint64_t pseudo_legal_attack(uint64_t TABLE_LOOKUP_ATTACK, uint64_t FRIENDLY_PIECES){
+        return TABLE_LOOKUP_ATTACK & (~FRIENDLY_PIECES);
+    }
 
     void init(){
         initialize_king_moves();
@@ -285,6 +299,7 @@ namespace LOOKUP{
         std::cout << "Initialized knight attack table\n";
         initialize_pawn_moves();
         std::cout << "Initialized pawn attack table\n";
+       
         generate_rook_static_masks();
         std::cout<< "Initialized rook static masks\n";
         generate_bishop_static_masks();
@@ -293,13 +308,12 @@ namespace LOOKUP{
         std::cout<< "Initialized rook occupancy masks\n";
         generate_bishop_occupancy_masks();
         std::cout<<"Initialized bishop occupancy masks\n";
-        generate_rook_magic_number();
-        std::cout<<"Initialized rook magic number\n";
         generate_bishop_magic_number();
-        std::cout<<"Initialized bishop magic number\n";
+        generate_rook_magic_number();
         generate_rook_attack_table();
-        std::cout<< "Initialized rook attack tables\n";
+        std::cout<< "Initialized rook attack table\n";
         generate_bishop_attack_table();
-        std::cout << "Initialized bishop attack tables\n";
+        std::cout << "Initialized bishop attack table\n";
+
     }
 }

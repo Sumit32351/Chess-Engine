@@ -12,10 +12,13 @@ uint64_t random_magic() {
 }
 
 uint64_t generate_bitboard_from_position(std::vector<uint8_t>& positions, uint64_t mask){
-    uint64_t bitboard = 0;
-    
-    for(int i=0; i<64; ++i)
-        if(mask & (1ULL << i)) bitboard |= positions[i];
+    uint64_t bitboard{};
+
+    // max static mask length is always less than 20 (14 max possible)
+    while(mask){
+        bitboard |= 1ULL << positions[__builtin_ctzll(mask)];
+        mask ^= 1ULL<<(__builtin_ctzll(mask));
+    }
     
     return bitboard;
 }
@@ -93,3 +96,13 @@ uint64_t generate_groundtruth_bishop_attack_mask(uint64_t occupancy_mask, uint64
     return attack_mask; 
 }
 
+// uint64_t groundtruth_rook_attack_mask(uint64_t occupancy_mask, uint64_t rook){
+//     uint64_t attack_mask = 0;
+//     int x = rook%8, y = rook>>3;
+
+//     for(int i = x+1; x <8; ++x){
+//         attack_mask |= (1ULL<<(y<<3) + i);
+
+//         if(occupancy_mask)
+//     }
+// }

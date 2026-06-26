@@ -53,8 +53,8 @@ const uint64_t ERASE_RANK[8] = {
 
 
 //Important move making/generation related masks 
-const uint64_t KING_SIDE_CASTLE_POSSIBLE = 0x0000000000000060;
-const uint64_t QUEEN_SIDE_CASTLE_POSSIBLE = 0x000000000000000e;
+const uint64_t KING_SIDE_CASTLE_NOT_POSSIBLE = 0x0000000000000060;
+const uint64_t QUEEN_SIDE_CASTLE_NOT_POSSIBLE = 0x000000000000000e;
 const uint16_t from_mask = 0xfc00;
 const uint16_t to_mask = 0x03f0;
 const uint16_t flag_mask = 0x000f;

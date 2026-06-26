@@ -4,9 +4,9 @@
 #include <string_view>
 #include <cctype>
 
-enum Color{BLACK, WHITE, NO_COLOR};
-enum PieceType{ROOK, BISHOP, QUEEN, KNIGHT, KING, PAWN, NONE};
-enum Flag{QUIET_MOVE, DOUBLE_PAWN_PUSH, KING_SIDE_CASTLE, QUEEN_SIDE_CASTLE,  STANDARD_CAPTURE, EN_PASSANT, PROMOTE_TO_KNIGHT, PROMOTE_TO_BISHOP, PROMOTE_TO_ROOK, PROMOTE_TO_QUEEN, CAPTURE_PROMOTE_TO_KNIGHT, CAPTURE_PROMOTE_TO_BISHOP, CAPTURE_PROMOTE_TO_ROOK, CAPTURE_PROMOTE_TO_QUEEN};
+enum Color : int {BLACK, WHITE, NO_COLOR};
+enum PieceType : int {ROOK, BISHOP, QUEEN, KNIGHT, KING, PAWN, NONE};
+enum Flag : int{QUIET_MOVE, DOUBLE_PAWN_PUSH, KING_SIDE_CASTLE, QUEEN_SIDE_CASTLE,  STANDARD_CAPTURE, EN_PASSANT, PROMOTE_TO_KNIGHT, PROMOTE_TO_BISHOP, PROMOTE_TO_ROOK, PROMOTE_TO_QUEEN, CAPTURE_PROMOTE_TO_KNIGHT, CAPTURE_PROMOTE_TO_BISHOP, CAPTURE_PROMOTE_TO_ROOK, CAPTURE_PROMOTE_TO_QUEEN};
 enum Square : int {
     A1, B1, C1, D1, E1, F1, G1, H1,
     A2, B2, C2, D2, E2, F2, G2, H2,
@@ -36,9 +36,9 @@ struct BitBoard{
     uint64_t bitboards[2][6];
     uint64_t PIECES[2];
     uint64_t ALL_PIECES;
-    bool turn;
-    Square en_passant_square;   
-    uint8_t castling_rights = 15; // all rights present
+    bool turn = WHITE; 
+    Square en_passant_square = NO_SQUARE;   
+    uint8_t castling_rights = 15; // all rights present, lower 2 bits-> black piece right(q side, k side), 2 higher->white (Q side+ K side)
     uint8_t halfmove = 0;
     uint16_t fullmove = 0;
 
@@ -51,7 +51,8 @@ struct BitBoard{
     PastBoardState state_stack[1024];
     uint16_t stack_ptr = 0;
 
-    void init_board();
+    void init();
+    void print() const;
     bool is_square_attacked(Square square, bool color) const;
     bool MakeMove(uint16_t move);
     void UnMakeMove(uint16_t move);
@@ -59,11 +60,10 @@ struct BitBoard{
 };
 
 
-
 class MoveList{
 private:
     uint16_t m_moves[256];
-    uint8_t m_count = 0;
+    uint8_t m_count{};
 
 public:
     static constexpr int MAX_MOVES = 256;
