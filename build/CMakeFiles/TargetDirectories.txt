@@ -1,3 +1,0 @@
-/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles/ChessEngine.dir
-/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles/edit_cache.dir
-/Users/sumitchadgal/Desktop/Chess Engine/build/CMakeFiles/rebuild_cache.dir
