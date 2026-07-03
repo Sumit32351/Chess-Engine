@@ -4,7 +4,7 @@
 #include "perft.h"
 
 int main(){
-    std::ifstream file("test.txt");
+    std::ifstream file("test_suite/test1.txt");
     if (!file.is_open()) {
         std::cerr << "Error: Could not open the file!\n";
         return 1;
