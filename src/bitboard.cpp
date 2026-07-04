@@ -6,6 +6,13 @@
 #include <cctype>
 #include <iostream>
 
+bool BitBoard::isCapture(uint16_t move) const {
+    uint8_t from = (move & from_mask)>>10;
+    uint8_t to = (move & to_mask) >> 4;
+
+    return (color[from] == BLACK && color[to] == WHITE) 
+            || (color[from] == WHITE && color[to] == BLACK);
+};
 
 void BitBoard::print() const {
     std::cout << "\n  +-----------------+\n";

@@ -1,6 +1,8 @@
 #include "moveGenerator.h"
 #include "moveEvaluation.h"
 #include "bitboard.h"
+#include "moveOrder.h"
+#include "masks.h"
 
 #include <algorithm>
 #include <climits>
@@ -57,9 +59,18 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply){
     return best;
 }
 
+
 uint16_t best_move(BitBoard& board, int depth){
     MoveList list;
     GenerateMoves(board, list);
+    std::sort(list.begin(), list.end(), [&](const uint64_t& a, const uint64_t& b){
+        uint64_t attacker1 = board.board[(a&from_mask)>>10];
+        uint64_t victim1 = board.board[(a&to_mask)>>4];
+        uint64_t attacker2 = board.board[(b&from_mask)>>10];
+        uint64_t victim2 = board.board[(b&to_mask)>>4];
+
+        return moveOrder[attacker1][victim1] > moveOrder[attacker2][victim2];
+    });
 
     int alpha = INT_MIN;
     int beta = INT_MAX;
