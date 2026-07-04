@@ -3,6 +3,7 @@
 #include <array>
 #include <string_view>
 #include <cctype>
+#include "masks.h"
 
 enum Color : int {BLACK, WHITE, NO_COLOR};
 enum PieceType : int {ROOK, BISHOP, QUEEN, KNIGHT, KING, PAWN, NONE};
@@ -33,6 +34,11 @@ struct PastBoardState{
 };
 
 struct BitBoard{
+private:    
+    PastBoardState state_stack[1024];
+    uint16_t stack_ptr = 0;
+
+public:
     uint64_t bitboards[2][6];
     uint64_t PIECES[2];
     uint64_t ALL_PIECES;
@@ -41,15 +47,9 @@ struct BitBoard{
     uint8_t castling_rights = 15; // all rights present, lower 2 bits-> black piece right(q side, k side), 2 higher->white (Q side+ K side)
     uint8_t halfmove = 0;
     uint16_t fullmove = 0;
-
-    /*
-        Dont extern these as these are used internally only
-    */
-
     PieceType board[64];
     Color color[64];
-    PastBoardState state_stack[1024];
-    uint16_t stack_ptr = 0;
+
 
     void init();
     void print() const;
@@ -57,6 +57,7 @@ struct BitBoard{
     bool MakeMove(uint16_t move);
     void UnMakeMove(uint16_t move);
     void load_fen(std::string_view fen);
+    bool isCapture(uint16_t move) const;
 };
 
 
