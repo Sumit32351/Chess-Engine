@@ -1,7 +1,6 @@
 #include "moveGenerator.h"
 #include "moveEvaluation.h"
 #include "bitboard.h"
-#include "moveOrder.h"
 #include "masks.h"
 
 #include <algorithm>
@@ -60,16 +59,23 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply){
 }
 
 
-uint16_t best_move(BitBoard& board, int depth){
+uint16_t best_move(BitBoard& B, int depth){
     MoveList list;
-    GenerateMoves(board, list);
-    std::sort(list.begin(), list.end(), [&](const uint64_t& a, const uint64_t& b){
-        uint64_t attacker1 = board.board[(a&from_mask)>>10];
-        uint64_t victim1 = board.board[(a&to_mask)>>4];
-        uint64_t attacker2 = board.board[(b&from_mask)>>10];
-        uint64_t victim2 = board.board[(b&to_mask)>>4];
+    GenerateMoves(B, list);
+    std::sort(list.begin(), list.end(), [&](const uint16_t& a, const uint16_t& b){
+        uint64_t attacker1 = B.board[(a&from_mask)>>10];
+        uint64_t victim1 = B.board[(a&to_mask)>>4];
+        uint64_t attacker2 = B.board[(b&from_mask)>>10];
+        uint64_t victim2 = B.board[(b&to_mask)>>4];
+        int p1 = 0, p2 =0;
+        
+        if(B.isCapture(a))
+            p1 = moveOrder[attacker1][victim1];
 
-        return moveOrder[attacker1][victim1] > moveOrder[attacker2][victim2];
+        if(B.isCapture(b))
+            p2 =  moveOrder[attacker2][victim2];
+
+        return p1 > p2;
     });
 
     int alpha = INT_MIN;
@@ -79,11 +85,11 @@ uint16_t best_move(BitBoard& board, int depth){
     uint16_t bestMove = 0;
 
     for(int i = 0; i < list.size(); ++i){
-        if(!board.MakeMove(list[i]))
+        if(!B.MakeMove(list[i]))
             continue;
 
-        int score = -negamax(board, depth - 1, -beta, -alpha, 1);
-        board.UnMakeMove(list[i]);
+        int score = -negamax(B, depth - 1, -beta, -alpha, 1);
+        B.UnMakeMove(list[i]);
 
         if(score > bestScore){
             bestScore = score;
@@ -95,3 +101,20 @@ uint16_t best_move(BitBoard& board, int depth){
 
     return bestMove;
 }
+
+static const int (&generateMoveOrder())[6][6] {
+    static int table[6][6];
+    static bool initialized = false;
+
+    if (!initialized) {
+        for (int i = 0; i < 6; ++i) {
+            for (int j = 0; j < 6; ++j) {
+                table[i][j] = 10 * PIECE_VALUE[j] - PIECE_VALUE[i];
+            }
+        }
+        initialized = true;
+    }
+    return table;
+}
+
+const int (&moveOrder)[6][6] = generateMoveOrder();

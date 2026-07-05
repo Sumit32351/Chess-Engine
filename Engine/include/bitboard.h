@@ -58,6 +58,7 @@ public:
     void UnMakeMove(uint16_t move);
     void load_fen(std::string_view fen);
     bool isCapture(uint16_t move) const;
+    bool kingIncheck() const ;
 };
 
 
@@ -92,6 +93,14 @@ public:
     }
 
    
+    inline uint16_t* begin() { 
+        return &m_moves[0]; 
+    }
+
+    inline uint16_t* end() { 
+        return &m_moves[0]+ m_count; 
+    }
+
     inline const uint16_t* begin() const { 
         return &m_moves[0]; 
     }
@@ -99,4 +108,37 @@ public:
     inline const uint16_t* end() const{ 
         return &m_moves[0]+ m_count; 
     }  
+
+    inline bool containsMove(uint16_t move) const{
+        for(int i=0; i<m_count; ++i){
+            if(move == m_moves[i]) return true;
+        }
+
+        return false;
+    }
+
+    // notice containsMove must be used before this
+    inline uint8_t findMove(uint16_t move) const{
+        for(int i=0; i<m_count; ++i){
+            if(move == m_moves[i]) return i;
+        }
+        return 0;
+    }
+
+
+    inline bool containsUnflaggedMove(uint16_t move) const{
+        for(int i=0; i<m_count; ++i){
+            if((move & m_moves[i]) == move) return true;
+        }
+        return false;
+    }
+
+    // notice containsUnflaggedMove must be used before this
+    inline bool findUnflaggedMove(uint16_t move) const{
+        for(int i=0; i<m_count; ++i){
+            if((move & m_moves[i]) == move) return i;
+        }
+        return 0;
+    }
+    
 };

@@ -14,6 +14,10 @@ bool BitBoard::isCapture(uint16_t move) const {
             || (color[from] == WHITE && color[to] == BLACK);
 };
 
+bool BitBoard::kingIncheck() const{
+    return is_square_attacked(static_cast<Square>(__builtin_ctzll(bitboards[turn][KING])), turn);
+}
+
 void BitBoard::print() const {
     std::cout << "\n  +-----------------+\n";
     // Ranks go from 7 down to 0 so Rank 8 (black) is printed at the top

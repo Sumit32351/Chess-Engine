@@ -1,3 +1,4 @@
+#pragma once
 #include <cstdlib>
 #include "bitboard.h"
 
@@ -10,7 +11,7 @@ const uint64_t PIECE_VALUE[6] = {
     100ULL
 };
 
-const int64_t PAWN[128] = {
+const int64_t PAWN_SCORE_BOARD[128] = {
 
     //black pawns
     0,  0,  0,  0,  0,  0,  0,  0,
@@ -33,7 +34,7 @@ const int64_t PAWN[128] = {
     0,  0,  0,  0,  0,  0,  0,  0
 };
 
-const int64_t KNIGHTS[128] = {
+const int64_t KNIGHT_SCORE_BOARD[128] = {
     //black
     -50,-40,-30,-30,-30,-30,-40,-50,
     -40,-20,  0,  5,  5,  0,-20,-40,
@@ -55,7 +56,7 @@ const int64_t KNIGHTS[128] = {
     -50,-40,-30,-30,-30,-30,-40,-50,
 };
 
-const int64_t BISHOPS[128] = {
+const int64_t BISHOP_SCORE_BOARD[128] = {
     //black
     -20,-10,-10,-10,-10,-10,-10,-20,
     -10,  5,  0,  0,  0,  0,  5,-10,
@@ -77,7 +78,7 @@ const int64_t BISHOPS[128] = {
     -20,-10,-10,-10,-10,-10,-10,-20,
 };
 
-const int64_t ROOK[128] = {
+const int64_t ROOK_SCORE_BOARD[128] = {
     //Black
     0,  0,  0,  5,  5,  0,  0,  0,
     -5,  0,  0,  0,  0,  0,  0, -5,
@@ -100,7 +101,7 @@ const int64_t ROOK[128] = {
 };
 
 
-const int64_t QUEEN[128] = {
+const int64_t QUEEN_SCORE_BOARD[128] = {
     //black
     -20,-10,-10, -5, -5,-10,-10,-20,
     -10,  0,  5,  0,  0,  0,  0,-10,
@@ -164,6 +165,7 @@ const int64_t KING_MIDGAME_ENDGAME[256] = {
     -50,-30,-30,-30,-30,-30,-30,-50
 };
 
-extern int material_count(const BitBoard& board);
-extern int negamax(BitBoard& board, int depth, int alpha, int beta, int ply);
-uint16_t best_move(BitBoard& board, int depth);
+int material_count(const BitBoard& board);
+int negamax(BitBoard& board, int depth, int alpha, int beta, int ply);
+uint16_t best_move(BitBoard& B, int depth = 6);
+extern const int (&moveOrder)[6][6];

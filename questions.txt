@@ -2,4 +2,7 @@
 
 2. Is speed up bw uin32_t and uint64_t any significant?
 
-3. Can a function accepting an argumnet, call a function that modifies that argument?
+3. Can a const function accepting an argumnet, call a function that modifies that argument?
+
+4. Why is const int x{20} preffered over const int x = 20 ? 
+ 
