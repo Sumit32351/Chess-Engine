@@ -8,21 +8,40 @@ set(CMAKE_CXX_STANDARD 17)
 
 find_package(glfw3 REQUIRED)
 
-# All your source files
-add_executable(ChessEngine
-    src/bitboard.cpp
-    src/board.cpp
-    src/glad.c
-    src/lookup.cpp
-    src/memory.cpp
-    src/moveGenerator.cpp
-    src/perft.cpp
-    src/test.cpp
-    src/utils.cpp
+
+set(ENGINE_SRC
+    Engine/src/bitboard.cpp
+    Engine/src/lookup.cpp
+    Engine/src/moveGenerator.cpp
+    Engine/src/utils.cpp
+    Engine/src/engine.cpp 
+    Engine/src/moveEvaluation.cpp 
 )
 
-target_include_directories(ChessEngine PRIVATE
-    include/
+set(UI_SRC
+    UI/src/glad.c 
+    UI/src/render.cpp 
+    UI/src/shader.cpp
+    UI/src/textures.cpp 
+    UI/src/userInterface.cpp 
+)
+
+set(CONTROLLER_SRC
+    Controller/src/gameController.cpp 
+)
+
+# All your source files
+add_executable(ChessEngine
+    main.cpp
+    ${ENGINE_SRC}
+    ${CONTROLLER_SRC}
+    ${UI_SRC}
+)
+
+target_include_directories(ChessEngine PRIVATE    
+    ${PROJECT_SOURCE_DIR}/Engine/include
+    ${PROJECT_SOURCE_DIR}/UI/include
+    ${PROJECT_SOURCE_DIR}/Controller/include
 )
 
 # Link GLFW and OpenGL
