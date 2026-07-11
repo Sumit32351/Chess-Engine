@@ -211,11 +211,11 @@ void BitBoard::init(){
 }
 
 bool BitBoard::is_square_attacked(Square square, bool color) const {
-    uint64_t knight_attack = LOOKUP::KNIGHT_ATTACKS[square] & bitboards[1-color][KNIGHT];
-    uint64_t rook_attack = LOOKUP::generate_rook_attack(square, ALL_PIECES) & (bitboards[1-color][ROOK] | bitboards[1-color][QUEEN]);
-    uint64_t bishop_attack = LOOKUP::generate_bishop_attack(square, ALL_PIECES) & (bitboards[1-color][BISHOP] | bitboards[1-color][QUEEN]);
-    uint64_t pawn_attack = LOOKUP::PAWN_ATTACKS[color][square] & bitboards[1-color][PAWN];    
-    uint64_t king_attack = LOOKUP::KING_ATTACKS[square] & bitboards[1-color][KING];
+    uint64_t knight_attack = LOOKUP::KNIGHT_MOVES[square] & bitboards[1-color][KNIGHT];
+    uint64_t rook_attack = LOOKUP::get_rook_moves(square, ALL_PIECES) & (bitboards[1-color][ROOK] | bitboards[1-color][QUEEN]);
+    uint64_t bishop_attack = LOOKUP::get_bishop_moves(square, ALL_PIECES) & (bitboards[1-color][BISHOP] | bitboards[1-color][QUEEN]);
+    uint64_t pawn_attack = LOOKUP::PAWN_MOVES[color][square] & bitboards[1-color][PAWN];    
+    uint64_t king_attack = LOOKUP::KING_MOVES[square] & bitboards[1-color][KING];
     return (knight_attack | rook_attack | bishop_attack | pawn_attack | king_attack) ;
 }
 
@@ -262,8 +262,10 @@ bool BitBoard::MakeMove(uint16_t move){
 
     else if(from_piece == ROOK){
 
-        if(from%8 == 0) castling_rights &= ~(1<<(turn<<1)); // take away queen side castling right
-        else castling_rights &= ~(2<<(turn<<1));    // king side castling rights
+        if(from == 56) castling_rights &= ~(1);   // a8: black queenside
+        else if(from == 63) castling_rights &= ~(2);   // h8: black kingside
+        else if(from == 0)  castling_rights &= ~(4);   // a1: white queenside
+        else if(from == 7)  castling_rights &= ~(8);   // h1: white kingside
 
     }
 

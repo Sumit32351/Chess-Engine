@@ -17,22 +17,30 @@ int main(){
     
     BitBoard board;
     board.init();
+    std::cout<< "Successfully initialized tables\n";
     int i=0;
     std::vector<std::string> testcases;
     while (std::getline(file, line)){
         testcases.push_back(line);
     }
 
-    while(i<5){
-        std::cout<< "For i = "<<i<< std::endl;
-        for (auto test : testcases){
-            board.load_fen(test);
-            std::cout<< perft(i , board)<< std::endl;
+    // while(i<5){
+    //     std::cout<< "For i = "<<i<< std::endl;
+    //     for (auto test : testcases){
+    //         board.load_fen(test);
+    //         std::cout<< perft(i , board)<< std::endl;
+    //     }
+    //     std::cout<<std::endl;
+    //     i++;
+    // }
+
+    for(int i=0; i<testcases.size(); ++i){
+        for(int j=0; j<6; ++j){
+            board.load_fen(testcases[i]);
+            std::cout<< perft(j , board)<< " ";
         }
         std::cout<<std::endl;
-        i++;
     }
-
 
     std::cout<<"Test loop ended\n";
     file.close();

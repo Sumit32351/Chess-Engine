@@ -16,6 +16,7 @@ set(ENGINE_SRC
     Engine/src/utils.cpp
     Engine/src/engine.cpp 
     Engine/src/moveEvaluation.cpp 
+    Engine/src/perft.cpp
 )
 
 set(UI_SRC
@@ -30,8 +31,13 @@ set(CONTROLLER_SRC
     Controller/src/gameController.cpp 
 )
 
+set(TEST_SCRIPT
+    Engine/tests/test.cpp
+)
+
 # All your source files
 add_executable(ChessEngine
+    # ${TEST_SCRIPT}
     main.cpp
     ${ENGINE_SRC}
     ${CONTROLLER_SRC}
