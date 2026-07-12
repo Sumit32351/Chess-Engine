@@ -1,6 +1,6 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "userInterface.h"
-
+#include <iostream>
 using namespace std;
 
 
@@ -8,10 +8,11 @@ void UserInterface::handleMouseClick(int button, int action, int mods){
     double mouseX, mouseY;
     glfwGetCursorPos(window, &mouseX, &mouseY);
     userDidAction = true;
-    // Screen pixel (0,0) is top-left; board row 0 is also the top rank (black).
-    col = max(0, min(7, (int)(mouseX / (WINDOW_WIDTH / BOARD_SIZE))));
-    row = max(0, min(7, (int)(mouseY / (WINDOW_HEIGHT / BOARD_SIZE))));
-
+    // Screen pixel (0,0) is top-left, but board row 0 (rank 1/white) is rendered
+    // at the bottom of the window, so flip the pixel row before storing it.
+    col = max(0, min(BOARD_SIZE-1, (int)(mouseX / (WINDOW_WIDTH / BOARD_SIZE))));
+    row = BOARD_SIZE - 1 - max(0, min(7, (int)(mouseY / (WINDOW_HEIGHT / BOARD_SIZE))));
+    cout<< row<< " "<< col << std::endl;
 }
 
 UserInterface::UserInterface(){
@@ -25,7 +26,7 @@ UserInterface::UserInterface(){
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
     glfwWindowHint(GLFW_RESIZABLE, GL_FALSE);
 
-    GLFWwindow *window = glfwCreateWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Chess Engine", NULL, NULL);
+    window = glfwCreateWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Chess Engine", NULL, NULL);
 
     if (!window){
         glfwTerminate();
@@ -35,11 +36,15 @@ UserInterface::UserInterface(){
     glfwMakeContextCurrent(window);
 
     // 2. GLAD
-    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) 
+    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
         throw std::runtime_error("Falied init GLAD\n");
-    
 
-    glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+
+    // Use the actual framebuffer size, not the window's logical size, since
+    // on HiDPI displays the framebuffer is larger than WINDOW_WIDTH/HEIGHT.
+    int fbWidth, fbHeight;
+    glfwGetFramebufferSize(window, &fbWidth, &fbHeight);
+    glViewport(0, 0, fbWidth, fbHeight);
 
     // Enable transparency for PNG pieces
     glEnable(GL_BLEND);
@@ -77,14 +82,14 @@ void UserInterface::draw(BitBoard& B, Square fromSquare, MoveList& validMoves) c
   drawBoard();
 
   // Highlight selected square.(before piece drawin to prevent covering the pieces)
-  // Board space → view space: viewRow = (BOARD_SIZE - 1) - boardRow
+  // Board space == view space: rank 0 (a1) renders at the bottom of the window.
   if (fromSquare >= 0){
 
-      drawHighlight(boardShader, fromSquare%8, (BOARD_SIZE - 1) - fromSquare/8, 0.9f, 0.9f, 0.2f);
+      drawHighlight(boardShader, fromSquare%8, fromSquare/8, 0.9f, 0.9f, 0.2f);
 
       for(int i=0; i<validMoves.size(); ++i){
           uint8_t toSquare = (validMoves[i] & to_mask) >> 4;
-          drawHighlight(boardShader, toSquare%8, (BOARD_SIZE - 1) - toSquare/8 , 0.8f, 0.2f, 0.2f);
+          drawHighlight(boardShader, toSquare%8, toSquare/8, 0.8f, 0.2f, 0.2f);
       }
   }
 
@@ -96,8 +101,8 @@ void UserInterface::draw(BitBoard& B, Square fromSquare, MoveList& validMoves) c
         Color color = B.color[row*8 + col];
 
         if (piece != NONE)
-          // board[0] is visually the TOP row, so flip
-          drawPiece(pieceShader, textures[make_pair(piece, color)], col, BOARD_SIZE - 1 - row);
+          // board[0] (rank 1/white) renders at the bottom of the window; no flip needed.
+          drawPiece(pieceShader, textures[make_pair(piece, color)], col, row);
       }
   }
 
@@ -118,8 +123,8 @@ bool UserInterface::listenToUserAction(){
     return userDidAction;
 }
 
-uint8_t UserInterface::getClickedSquare(){
-    return 8*row + col ;
+Square UserInterface::getClickedSquare(){
+    return static_cast<Square>(8*row + col);
 }
 
 void UserInterface::resetListener(){

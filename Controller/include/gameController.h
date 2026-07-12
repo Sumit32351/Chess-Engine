@@ -1,6 +1,7 @@
 #include "bitboard.h"
 #include "engine.h"
 #include "userInterface.h"
+#include <iostream>
 
 class gameController{
 private:
@@ -14,7 +15,7 @@ private:
     const Color bot;
 
     // selected piece related data
-    uint8_t fromSquare = -1; 
+    Square fromSquare = NO_SQUARE; 
     MoveList validMoves; // an array showing possible valid moves by the selected piece
                          //  (can  be empty if no validmoves / no piece selected)
 

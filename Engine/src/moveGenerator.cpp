@@ -298,16 +298,16 @@ void GenerateMoves(const BitBoard& B, MoveList& moves_list){
 void generateMovesForSquare(const BitBoard& B, MoveList& moves_list, Square square){
     PieceType piece = B.board[square];
 
-    uint64_t attacks = 0, friendly_pieces = B.PIECES[B.turn];
+    uint64_t attacks = 0, friendly_pieces = B.PIECES[B.turn], enemy_pieces = B.PIECES[1-B.turn];
 
     if(piece == ROOK)
         attacks = LOOKUP::pseudo_legal_moves(LOOKUP::get_rook_moves(square, B.ALL_PIECES) , friendly_pieces);
-    
+
     else if(piece == BISHOP)
         attacks = LOOKUP::pseudo_legal_moves(LOOKUP::get_bishop_moves(square, B.ALL_PIECES), friendly_pieces);
 
     else if(piece == QUEEN)
-        attacks = LOOKUP::pseudo_legal_moves(LOOKUP::get_bishop_moves(square, B.ALL_PIECES) ||
+        attacks = LOOKUP::pseudo_legal_moves(LOOKUP::get_bishop_moves(square, B.ALL_PIECES) |
                 LOOKUP::get_rook_moves(square, B.ALL_PIECES), friendly_pieces);
 
     else if(piece == KNIGHT)
@@ -318,12 +318,20 @@ void generateMovesForSquare(const BitBoard& B, MoveList& moves_list, Square squa
 
     else
         generate_pawn_moves(B, moves_list, square);
-        
 
 
-    while(attacks){
-        moves_list.push_back(__builtin_ctzll(attacks));
-        attacks ^= 1ULL << __builtin_ctzll(attacks);
+
+    uint64_t capture_squares = attacks & enemy_pieces, empty_squares = attacks ^ capture_squares;
+    while(capture_squares){
+        uint8_t to = __builtin_ctzll(capture_squares);
+        moves_list.push_back(encode_move(square, to, STANDARD_CAPTURE));
+        capture_squares ^= 1ULL<<to;
+    }
+
+    while(empty_squares){
+        uint8_t to = __builtin_ctzll(empty_squares);
+        moves_list.push_back(encode_move(square, to, QUIET_MOVE));
+        empty_squares ^= 1ULL<<to;
     }
 
 }

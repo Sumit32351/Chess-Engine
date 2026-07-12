@@ -42,7 +42,7 @@ public:
     uint64_t bitboards[2][6];
     uint64_t PIECES[2];
     uint64_t ALL_PIECES;
-    bool turn = WHITE; 
+    int turn = WHITE; 
     Square en_passant_square = NO_SQUARE;   
     uint8_t castling_rights = 15; // all rights present, lower 2 bits-> black piece right(q side, k side), 2 higher->white (Q side+ K side)
     uint8_t halfmove = 0;
@@ -118,9 +118,9 @@ public:
     }
 
     // notice containsMove must be used before this
-    inline uint8_t findMove(uint16_t move) const{
+    inline uint16_t findMove(uint16_t move) const{
         for(int i=0; i<m_count; ++i){
-            if(move == m_moves[i]) return i;
+            if(move == m_moves[i]) return m_moves[i];
         }
         return 0;
     }
@@ -128,15 +128,15 @@ public:
 
     inline bool containsUnflaggedMove(uint16_t move) const{
         for(int i=0; i<m_count; ++i){
-            if((move & m_moves[i]) == move) return true;
+            if(m_moves[i] >> 4 == move >> 4) return true;
         }
         return false;
     }
 
     // notice containsUnflaggedMove must be used before this
-    inline bool findUnflaggedMove(uint16_t move) const{
+    inline uint16_t findUnflaggedMove(uint16_t move) const{
         for(int i=0; i<m_count; ++i){
-            if((move & m_moves[i]) == move) return i;
+            if(move >> 4 == m_moves[i] >> 4) return m_moves[i];
         }
         return 0;
     }

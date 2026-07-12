@@ -31,13 +31,13 @@ set(CONTROLLER_SRC
     Controller/src/gameController.cpp 
 )
 
-set(TEST_SCRIPT
+set(ENGINE_TEST_SCRIPT
     Engine/tests/test.cpp
 )
 
 # All your source files
 add_executable(ChessEngine
-    # ${TEST_SCRIPT}
+    ##${ENGINE_TEST_SCRIPT}
     main.cpp
     ${ENGINE_SRC}
     ${CONTROLLER_SRC}

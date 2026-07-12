@@ -35,7 +35,7 @@ public:
 
     bool listenToUserAction();
 
-    uint8_t getClickedSquare();
+    Square getClickedSquare();
 
     void resetListener();
 

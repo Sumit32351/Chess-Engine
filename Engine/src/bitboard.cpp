@@ -173,41 +173,7 @@ void BitBoard::load_fen(std::string_view fen) {
 */
 
 void BitBoard::init(){
-    for(int i=0; i<64; ++i){
-      board[i] = NONE;
-      color[i] = NO_COLOR;
-    }
-
-    for(int i=0; i<2; ++i)
-        for(int j=0; j<6; ++j)
-            bitboards[i][j]=0;
-
-    board[56] = ROOK;
-    board[57] = KNIGHT;
-    board[58] = BISHOP;
-    board[59] = QUEEN;
-    board[60] = KING;
-    board[61] = BISHOP;
-    board[62] = KNIGHT;
-    board[63] = ROOK;
-  
-    board[0] = ROOK;
-    board[1] = KNIGHT;
-    board[2] = BISHOP;
-    board[3] = QUEEN;
-    board[4] = KING;
-    board[5] = BISHOP;
-    board[6] = KNIGHT;
-    board[7] = ROOK;
-  
-    for (int j = 0; j < 8; ++j){
-      board[8+j] = PAWN;
-      board[48+j] = PAWN;
-      color[j] = WHITE;
-      color[8+j] = WHITE;
-      color[48+j] = BLACK;
-      color[56+j] = BLACK;
-    }
+    load_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
 }
 
 bool BitBoard::is_square_attacked(Square square, bool color) const {
