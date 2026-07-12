@@ -19,7 +19,7 @@ private:
     MoveList validMoves; // an array showing possible valid moves by the selected piece
                          //  (can  be empty if no validmoves / no piece selected)
 
-
+                         
 public: 
     gameController(Color botColour) : bot(botColour){
         B.init();

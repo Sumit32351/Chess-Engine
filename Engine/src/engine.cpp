@@ -18,18 +18,22 @@ uint16_t Engine::getBestMove(BitBoard& B) {
 }
 
 GAME_STATUS Engine::checkGameStatus(BitBoard& board) const{
-    if(board.halfmove == 50) return DRAW;
+    if(board.halfmove >= 100) return DRAW;
 
     MoveList moves;
     GenerateMoves(board, moves);
 
-    if(board.kingIncheck()){
-
-        if(moves.size() == 0)
-            return MATE;
-
-        return DRAW;
+    bool hasLegalMove = false;
+    for(int i = 0; i < moves.size(); ++i){
+        if(board.MakeMove(moves[i])){
+            board.UnMakeMove(moves[i]);
+            hasLegalMove = true;
+            break;
+        }
     }
-    return RUNNING;
 
+    if(!hasLegalMove)
+        return board.kingIncheck() ? MATE : DRAW;
+
+    return RUNNING;
 }
