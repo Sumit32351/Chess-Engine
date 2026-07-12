@@ -69,7 +69,8 @@ UserInterface::~UserInterface(){
     glfwTerminate();
 }
 
-void UserInterface::draw(BitBoard& B, Square fromSquare, MoveList& validMoves) const {
+void UserInterface::draw(BitBoard& B, Square fromSquare, MoveList& validMoves,
+                          bool awaitingPromotion, Square promotionSquare, Color promotionColor) const {
 
   if(glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) 
       glfwSetWindowShouldClose(window, true);
@@ -107,10 +108,25 @@ void UserInterface::draw(BitBoard& B, Square fromSquare, MoveList& validMoves) c
   }
 
 
-  //Leave for later firstly get it working
-  // if(isPromote)
-  //     showPromotionMenu();
+  if(awaitingPromotion)
+      drawPromotionMenu(promotionSquare, promotionColor);
+
   glfwSwapBuffers(window);
+}
+
+
+void UserInterface::drawPromotionMenu(Square promotionSquare, Color color) const {
+    static const PieceType order[4] = {QUEEN, ROOK, BISHOP, KNIGHT};
+
+    int col = promotionSquare % 8;
+    int destRow = promotionSquare / 8;
+    int direction = (color == WHITE) ? -1 : 1;
+
+    for(int i = 0; i < 4; ++i){
+        int row = destRow + direction * i;
+        drawHighlight(boardShader, col, row, 0.15f, 0.15f, 0.15f);
+        drawPiece(pieceShader, textures[make_pair(order[i], color)], col, row);
+    }
 }
 
 

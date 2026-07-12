@@ -22,6 +22,7 @@ private:
     int row, col;
     friend void mouseButtonCallback(GLFWwindow *window, int button, int action, int mods);
     void handleMouseClick(int button, int action, int mods);
+    void drawPromotionMenu(Square promotionSquare, Color color) const;
 
 public:
 
@@ -29,7 +30,9 @@ public:
 
     ~UserInterface(); // not defined yet
 
-    void draw(BitBoard& board, Square fromSquare, MoveList& validMoves) const;
+    void draw(BitBoard& board, Square fromSquare, MoveList& validMoves,
+              bool awaitingPromotion = false, Square promotionSquare = NO_SQUARE,
+              Color promotionColor = WHITE) const;
 
     bool shouldClose();
 

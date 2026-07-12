@@ -145,8 +145,8 @@ void generate_pawn_moves(const BitBoard& B, MoveList& moves_list, Square from){
         //promtion + capture
         while(promotion_capture){
             to = __builtin_ctzll(promotion_capture);
-            moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_BISHOP));
             moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_QUEEN));
+            moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_BISHOP));
             moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_KNIGHT));
             moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_ROOK));
             promotion_capture ^= (1ULL<<to);
@@ -156,14 +156,14 @@ void generate_pawn_moves(const BitBoard& B, MoveList& moves_list, Square from){
         //promotion only
         while(promotion){
             to = __builtin_ctzll(promotion);
-            moves_list.push_back(encode_move(from, to, PROMOTE_TO_BISHOP));
             moves_list.push_back(encode_move(from, to, PROMOTE_TO_QUEEN));
+            moves_list.push_back(encode_move(from, to, PROMOTE_TO_BISHOP));
             moves_list.push_back(encode_move(from, to, PROMOTE_TO_KNIGHT));
             moves_list.push_back(encode_move(from, to, PROMOTE_TO_ROOK));
 
             promotion ^= (1ULL<<to);
         }
-        
+
 
         //double pawn push
         if(from>>3 == 6){
@@ -208,8 +208,8 @@ void generate_pawn_moves(const BitBoard& B, MoveList& moves_list, Square from){
         //promtion +capture
         while(promotion_capture){
             to = __builtin_ctzll(promotion_capture);
-            moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_BISHOP));
             moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_QUEEN));
+            moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_BISHOP));
             moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_KNIGHT));
             moves_list.push_back(encode_move(from, to, CAPTURE_PROMOTE_TO_ROOK));
 
@@ -220,8 +220,8 @@ void generate_pawn_moves(const BitBoard& B, MoveList& moves_list, Square from){
         //promotion only
         while(promotion){
             to = __builtin_ctzll(promotion);
-            moves_list.push_back(encode_move(from, to, PROMOTE_TO_BISHOP));
             moves_list.push_back(encode_move(from, to, PROMOTE_TO_QUEEN));
+            moves_list.push_back(encode_move(from, to, PROMOTE_TO_BISHOP));
             moves_list.push_back(encode_move(from, to, PROMOTE_TO_KNIGHT));
             moves_list.push_back(encode_move(from, to, PROMOTE_TO_ROOK));
             promotion ^= (1ULL<<to);

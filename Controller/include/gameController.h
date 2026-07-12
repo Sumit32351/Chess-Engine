@@ -15,12 +15,18 @@ private:
     const Color bot;
 
     // selected piece related data
-    Square fromSquare = NO_SQUARE; 
+    Square fromSquare = NO_SQUARE;
     MoveList validMoves; // an array showing possible valid moves by the selected piece
                          //  (can  be empty if no validmoves / no piece selected)
 
-                         
-public: 
+    // pending promotion-piece selection
+    bool awaitingPromotion = false;
+    Square promotionSquare = NO_SQUARE;   // destination square of the pending promotion
+    MoveList promotionMoves;              // the candidate flagged moves for that destination
+
+    PieceType promotionChoiceForClick(Square clicked) const;
+
+public:
     gameController(Color botColour) : bot(botColour){
         B.init();
     }
@@ -31,6 +37,9 @@ public:
 
     // false if move was selecting a piece, true if move a piece
     void manifestUserAction();
+
+    // resolves the second click of a promotion (piece choice or cancel)
+    void resolvePromotionSelection();
 
     void updateGameStatus();
 
