@@ -335,3 +335,13 @@ void generateMovesForSquare(const BitBoard& B, MoveList& moves_list, Square squa
     }
 
 }
+
+void generateCaptures(const BitBoard& B, MoveList& moves_list){
+    MoveList moves;
+    GenerateMoves(B, moves);
+
+    for(int i=0; i<moves.size(); ++i){
+        if((B.color[moves[i] >> 10] == B.turn && B.color[(moves[i]&to_mask)>>4] == 1-B.turn)  ||  static_cast<Flag> (moves[i] & flag_mask) == EN_PASSANT)
+            moves_list.push_back(moves[i]);
+    }
+}

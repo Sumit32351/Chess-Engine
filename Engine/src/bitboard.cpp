@@ -10,8 +10,9 @@ bool BitBoard::isCapture(uint16_t move) const {
     uint8_t from = (move & from_mask)>>10;
     uint8_t to = (move & to_mask) >> 4;
 
-    return (color[from] == BLACK && color[to] == WHITE) 
-            || (color[from] == WHITE && color[to] == BLACK);
+    return (color[from] == BLACK && color[to] == WHITE)
+            || (color[from] == WHITE && color[to] == BLACK)
+            || static_cast<Flag>(move & flag_mask) == EN_PASSANT;
 };
 
 bool BitBoard::kingIncheck() const{

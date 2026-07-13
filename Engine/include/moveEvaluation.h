@@ -167,5 +167,6 @@ const int64_t KING_MIDGAME_ENDGAME[256] = {
 
 int material_count(const BitBoard& board);
 int negamax(BitBoard& board, int depth, int alpha, int beta, int ply);
+int quiescence_search(BitBoard& B, int alpha, int beta);
 uint16_t best_move(BitBoard& B, int depth = 6);
 extern const int (&moveOrder)[6][6];
