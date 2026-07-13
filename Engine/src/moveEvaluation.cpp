@@ -23,7 +23,7 @@ int material_count(const BitBoard& board){
 int negamax(BitBoard& board, int depth, int alpha, int beta, int ply){
 
     if(depth == 0)
-        return material_count(board);
+        return quiescence_search(board, alpha, beta);
 
     MoveList list;
     GenerateMoves(board, list);
@@ -64,11 +64,11 @@ uint16_t best_move(BitBoard& B, int depth){
     GenerateMoves(B, list);
     std::sort(list.begin(), list.end(), [&](const uint16_t& a, const uint16_t& b){
         uint64_t attacker1 = B.board[(a&from_mask)>>10];
-        uint64_t victim1 = B.board[(a&to_mask)>>4];
+        uint64_t victim1 = (static_cast<Flag>(a & flag_mask) == EN_PASSANT) ? PAWN : B.board[(a&to_mask)>>4];
         uint64_t attacker2 = B.board[(b&from_mask)>>10];
-        uint64_t victim2 = B.board[(b&to_mask)>>4];
+        uint64_t victim2 = (static_cast<Flag>(b & flag_mask) == EN_PASSANT) ? PAWN : B.board[(b&to_mask)>>4];
         int p1 = 0, p2 =0;
-        
+
         if(B.isCapture(a))
             p1 = moveOrder[attacker1][victim1];
 
@@ -100,6 +100,49 @@ uint16_t best_move(BitBoard& B, int depth){
     }
 
     return bestMove;
+}
+
+int quiescence_search(BitBoard& B, int alpha, int beta){
+    int stand_pat = material_count(B);
+
+    if(stand_pat >= beta) 
+        return beta;
+
+    if(stand_pat > alpha)
+        alpha = stand_pat;
+
+    MoveList captures;
+    generateCaptures(B, captures);
+    std::sort(captures.begin(), captures.end(), [&](const uint16_t& a, const uint16_t& b){
+        uint64_t attacker1 = B.board[(a&from_mask)>>10];
+        uint64_t victim1 = (static_cast<Flag>(a & flag_mask) == EN_PASSANT) ? PAWN : B.board[(a&to_mask)>>4];
+        uint64_t attacker2 = B.board[(b&from_mask)>>10];
+        uint64_t victim2 = (static_cast<Flag>(b & flag_mask) == EN_PASSANT) ? PAWN : B.board[(b&to_mask)>>4];
+        int p1 = 0, p2 =0;
+
+        if(B.isCapture(a))
+            p1 = moveOrder[attacker1][victim1];
+
+        if(B.isCapture(b))
+            p2 =  moveOrder[attacker2][victim2];
+
+        return p1 > p2;
+    });
+
+    for(const uint16_t& move : captures){
+        if(!B.MakeMove(move))
+            continue;
+
+        int score = -quiescence_search(B, -beta,-alpha);
+        B.UnMakeMove(move);
+
+        if(score >= beta)
+            return beta;
+
+        alpha = std::max(alpha, score);
+    }
+
+    return alpha;
 }
 
 static const int (&generateMoveOrder())[6][6] {
