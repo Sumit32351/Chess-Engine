@@ -4,7 +4,7 @@
 #include "bitboard.h"
 
 const uint64_t PIECE_VALUE[6] = {
-    900ULL,
+    500ULL,
     330ULL,
     900ULL,
     320ULL,
@@ -166,7 +166,7 @@ const int64_t KING_MIDGAME_ENDGAME[256] = {
     -50,-30,-30,-30,-30,-30,-30,-50
 };
 
-int material_count(const BitBoard& board);
+int evaluate(const BitBoard& board);
 int negamax(BitBoard& board, int depth, int alpha, int beta, int ply,
             long long& nodes, std::chrono::steady_clock::time_point deadline, bool& stopped);
 int quiescence_search(BitBoard& B, int alpha, int beta);

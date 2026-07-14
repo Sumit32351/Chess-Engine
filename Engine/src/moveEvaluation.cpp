@@ -10,13 +10,61 @@
 constexpr int MATE = 32000;
 constexpr int INF = 1000000000;
 
-int material_count(const BitBoard& board){
+// Classic phase weighting (rook=2, bishop=1, queen=4, knight=1 per side, 24 total
+// at full material) - used only to pick the midgame/endgame half of the king PST.
+constexpr int ENDGAME_PHASE_THRESHOLD = 12;
+
+static int gamePhase(const BitBoard& board){
+    int phase = 0;
+    for(int color = 0; color < 2; ++color){
+        phase += 2 * __builtin_popcountll(board.bitboards[color][ROOK]);
+        phase += 1 * __builtin_popcountll(board.bitboards[color][BISHOP]);
+        phase += 4 * __builtin_popcountll(board.bitboards[color][QUEEN]);
+        phase += 1 * __builtin_popcountll(board.bitboards[color][KNIGHT]);
+    }
+    return phase;
+}
+
+// PST arrays are laid out as black-half (index 0-63) then white-half (64-127),
+// written top-down starting at rank 8 - XOR 56 flips the rank bits to match.
+static inline int pstIndex(int color, int square){
+    return 64 * color + (square ^ 56);
+}
+
+int evaluate(const BitBoard& board){
     int scoreMine = 0;
     int scoreOther = 0;
 
     for(int i = 0; i < 6; ++i){
         scoreMine += PIECE_VALUE[i] * __builtin_popcountll(board.bitboards[board.turn][i]);
         scoreOther+=PIECE_VALUE[i] * __builtin_popcountll(board.bitboards[1 - board.turn][i]);
+    }
+
+    static const int64_t* const PST[6] = {
+        ROOK_SCORE_BOARD, BISHOP_SCORE_BOARD, QUEEN_SCORE_BOARD,
+        KNIGHT_SCORE_BOARD, nullptr /* KING handled separately below */, PAWN_SCORE_BOARD
+    };
+
+    bool endgame = gamePhase(board) <= ENDGAME_PHASE_THRESHOLD;
+
+    for(int color = 0; color < 2; ++color){
+        int& score = (color == board.turn) ? scoreMine : scoreOther;
+
+        for(int piece = 0; piece < 6; ++piece){
+            uint64_t bb = board.bitboards[color][piece];
+
+            while(bb){
+                int square = __builtin_ctzll(bb);
+                bb &= bb - 1;
+
+                if(piece == KING){
+                    int kingIndex = pstIndex(color, square) + (endgame ? 128 : 0);
+                    score += static_cast<int>(KING_MIDGAME_ENDGAME[kingIndex]);
+                } else {
+                    score += static_cast<int>(PST[piece][pstIndex(color, square)]);
+                }
+            }
+        }
     }
 
     return scoreMine - scoreOther;
@@ -154,7 +202,7 @@ uint16_t best_move(BitBoard& B, int minDepth, int maxTimeMs){
 }
 
 int quiescence_search(BitBoard& B, int alpha, int beta){
-    int stand_pat = material_count(B);
+    int stand_pat = evaluate(B);
 
     if(stand_pat >= beta) 
         return beta;
