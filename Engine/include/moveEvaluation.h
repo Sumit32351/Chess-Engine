@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdlib>
+#include <chrono>
 #include "bitboard.h"
 
 const uint64_t PIECE_VALUE[6] = {
@@ -166,7 +167,8 @@ const int64_t KING_MIDGAME_ENDGAME[256] = {
 };
 
 int material_count(const BitBoard& board);
-int negamax(BitBoard& board, int depth, int alpha, int beta, int ply);
+int negamax(BitBoard& board, int depth, int alpha, int beta, int ply,
+            long long& nodes, std::chrono::steady_clock::time_point deadline, bool& stopped);
 int quiescence_search(BitBoard& B, int alpha, int beta);
-uint16_t best_move(BitBoard& B, int depth = 6);
+uint16_t best_move(BitBoard& B, int minDepth = 4, int maxTimeMs = 5000);
 extern const int (&moveOrder)[6][6];

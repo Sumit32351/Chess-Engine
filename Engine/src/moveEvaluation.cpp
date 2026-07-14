@@ -5,8 +5,10 @@
 
 #include <algorithm>
 #include <climits>
+#include <chrono>
 
 constexpr int MATE = 32000;
+constexpr int INF = 1000000000;
 
 int material_count(const BitBoard& board){
     int scoreMine = 0;
@@ -20,7 +22,17 @@ int material_count(const BitBoard& board){
     return scoreMine - scoreOther;
 }
 
-int negamax(BitBoard& board, int depth, int alpha, int beta, int ply){
+int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, long long& nodes, 
+    std::chrono::steady_clock::time_point deadline, bool& stopped){
+
+    if(stopped)
+        return 0;
+
+    // Checking the clock is relatively expensive, so every 4096 nodes.
+    if((++nodes & 4095) == 0 && std::chrono::steady_clock::now() >= deadline){
+        stopped = true;
+        return 0;
+    }
 
     if(depth == 0)
         return quiescence_search(board, alpha, beta);
@@ -28,7 +40,7 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply){
     MoveList list;
     GenerateMoves(board, list);
 
-    int best = INT_MIN;
+    int best = -INF;
     bool foundLegalMove = false;
 
     for(int i = 0; i < list.size(); ++i){
@@ -37,8 +49,13 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply){
 
         foundLegalMove = true;
 
-        int score = -negamax(board, depth - 1, -beta, -alpha, ply+1);
+        int score = -negamax(board, depth - 1, -beta, -alpha, ply+1, nodes, deadline, stopped);
         board.UnMakeMove(list[i]);
+
+        // The subtree we just returned from was abandoned mid-search - its score
+        // isn't trustworthy, so unwind with whatever this node had before it.
+        if(stopped)
+            return best;
 
         best = std::max(best, score);
         alpha = std::max(alpha, best);
@@ -59,7 +76,7 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply){
 }
 
 
-uint16_t best_move(BitBoard& B, int depth){
+uint16_t best_move(BitBoard& B, int minDepth, int maxTimeMs){
     MoveList list;
     GenerateMoves(B, list);
     std::sort(list.begin(), list.end(), [&](const uint16_t& a, const uint16_t& b){
@@ -78,25 +95,59 @@ uint16_t best_move(BitBoard& B, int depth){
         return p1 > p2;
     });
 
-    int alpha = INT_MIN;
-    int beta = INT_MAX;
 
-    int bestScore = INT_MIN;
-    uint16_t bestMove = 0;
+    //Iterative Deepening
+    uint16_t bestMove = list.size() > 0 ? list[0] : 0;
 
-    for(int i = 0; i < list.size(); ++i){
-        if(!B.MakeMove(list[i]))
-            continue;
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(maxTimeMs);
+    long long nodes = 0;
+    bool stopped = false;
 
-        int score = -negamax(B, depth - 1, -beta, -alpha, 1);
-        B.UnMakeMove(list[i]);
+    for(int depth = 1; ; ++depth){
+        // Below minDepth we always finish the iteration, no matter the clock -
+        // guarantees a minimum search quality even under a tight time budget.
+        // (An unreachable deadline keeps negamax's internal check from firing too.)
+        bool timeLimited = depth > minDepth;
 
-        if(score > bestScore){
-            bestScore = score;
-            bestMove = list[i];
+        if(timeLimited && std::chrono::steady_clock::now() >= deadline)
+            break;
+
+        auto effectiveDeadline = timeLimited ? deadline : std::chrono::steady_clock::time_point::max();
+
+        int alpha = -INF;
+        int beta = INF;
+        int bestScore = -INF;
+        int bestIndex = -1;
+
+        for(int i = 0; i < list.size(); ++i){
+            if(!B.MakeMove(list[i]))
+                continue;
+
+            int score = -negamax(B, depth - 1, -beta, -alpha, 1, nodes, effectiveDeadline, stopped);
+            B.UnMakeMove(list[i]);
+
+            if(stopped)
+                break;
+
+            if(score > bestScore){
+                bestScore = score;
+                bestIndex = i;
+            }
+
+            alpha = std::max(alpha, bestScore);
         }
 
-        alpha = std::max(alpha, bestScore);
+        // This iteration didn't finish - its partial ordering across root moves
+        // isn't a fair comparison, so keep the previous (fully-searched) depth's move.
+        if(stopped)
+            break;
+
+        // Search the previous iteration's best move first next time around -
+        // this is what lets iterative deepening prune more without a TT.
+        if(bestIndex >= 0){
+            bestMove = list[bestIndex];
+            std::swap(list[0], list[bestIndex]);
+        }
     }
 
     return bestMove;
