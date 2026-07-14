@@ -15,8 +15,9 @@ set(ENGINE_SRC
     Engine/src/moveGenerator.cpp
     Engine/src/utils.cpp
     Engine/src/engine.cpp 
-    Engine/src/moveEvaluation.cpp 
+    Engine/src/moveEvaluation.cpp
     Engine/src/perft.cpp
+    Engine/src/transpositionTable.cpp
 )
 
 set(UI_SRC

@@ -3,6 +3,7 @@
 #include <chrono>
 #include "bitboard.h"
 #include "zobrist.h"
+#include "transpositionTable.h"
 
 const uint64_t PIECE_VALUE[6] = {
     500ULL,
@@ -170,7 +171,8 @@ const int64_t KING_MIDGAME_ENDGAME[256] = {
 
 int evaluate(const BitBoard& board);
 int negamax(BitBoard& board, int depth, int alpha, int beta, int ply,
-            long long& nodes, std::chrono::steady_clock::time_point deadline, bool& stopped);
+            long long& nodes, std::chrono::steady_clock::time_point deadline, bool& stopped,
+            TranspositionTable& tt);
 int quiescence_search(BitBoard& B, int alpha, int beta);
-uint16_t best_move(BitBoard& B, int minDepth = 4, int maxTimeMs = 5000);
+uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth = 4, int maxTimeMs = 5000);
 extern const int (&moveOrder)[6][6];

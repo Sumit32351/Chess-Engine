@@ -10,6 +10,22 @@
 constexpr int MATE = 32000;
 constexpr int INF = 1000000000;
 
+// Mate scores are ply-relative (e.g. -MATE + ply), so they must be normalized
+// to be ply-independent before storing in the TT, and re-derived on lookup -
+// otherwise a mate stored at one ply is misread as a different mate distance
+// when probed from another ply.
+static int scoreToTT(int score, int ply){
+    if(score >= MATE - 1000) return score + ply;
+    if(score <= -MATE + 1000) return score - ply;
+    return score;
+}
+
+static int scoreFromTT(int score, int ply){
+    if(score >= MATE - 1000) return score - ply;
+    if(score <= -MATE + 1000) return score + ply;
+    return score;
+}
+
 // Classic phase weighting (rook=2, bishop=1, queen=4, knight=1 per side, 24 total
 // at full material) - used only to pick the midgame/endgame half of the king PST.
 constexpr int ENDGAME_PHASE_THRESHOLD = 12;
@@ -70,8 +86,8 @@ int evaluate(const BitBoard& board){
     return scoreMine - scoreOther;
 }
 
-int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, long long& nodes, 
-    std::chrono::steady_clock::time_point deadline, bool& stopped){
+int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, long long& nodes,
+    std::chrono::steady_clock::time_point deadline, bool& stopped, TranspositionTable& tt){
 
     if(stopped)
         return 0;
@@ -82,13 +98,46 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, long long&
         return 0;
     }
 
+    int alphaOrig = alpha;
+    uint16_t ttMove = 0;
+
+    if(const TTEntry* entry = tt.probe(board.zobrist_key)){
+        ttMove = entry->move;
+
+        if(entry->depth >= depth){
+            int score = scoreFromTT(entry->score, ply);
+
+            if(entry->bound == TTBound::EXACT)
+                return score;
+            else if(entry->bound == TTBound::LOWER_BOUND)
+                alpha = std::max(alpha, score);
+            else if(entry->bound == TTBound::UPPER_BOUND)
+                beta = std::min(beta, score);
+
+            if(alpha >= beta)
+                return score;
+        }
+    }
+
     if(depth == 0)
         return quiescence_search(board, alpha, beta);
 
     MoveList list;
     GenerateMoves(board, list);
 
+    // Search the TT move first - the strongest move-ordering signal available,
+    // effective at every node rather than just the root.
+    if(ttMove != 0){
+        for(int i = 0; i < list.size(); ++i){
+            if(list[i] == ttMove){
+                std::swap(list[0], list[i]);
+                break;
+            }
+        }
+    }
+
     int best = -INF;
+    uint16_t bestMoveHere = 0;
     bool foundLegalMove = false;
 
     for(int i = 0; i < list.size(); ++i){
@@ -97,7 +146,7 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, long long&
 
         foundLegalMove = true;
 
-        int score = -negamax(board, depth - 1, -beta, -alpha, ply+1, nodes, deadline, stopped);
+        int score = -negamax(board, depth - 1, -beta, -alpha, ply+1, nodes, deadline, stopped, tt);
         board.UnMakeMove(list[i]);
 
         // The subtree we just returned from was abandoned mid-search - its score
@@ -105,7 +154,10 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, long long&
         if(stopped)
             return best;
 
-        best = std::max(best, score);
+        if(score > best){
+            best = score;
+            bestMoveHere = list[i];
+        }
         alpha = std::max(alpha, best);
         if(alpha >= beta)
             break;
@@ -113,18 +165,23 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, long long&
 
     // No legal moves
     if(!foundLegalMove){
-        
+
         if(board.is_square_attacked(static_cast<Square>(__builtin_ctzll(board.bitboards[board.turn][KING])), board.turn))
             return -MATE + ply;
 
-        return 0; 
+        return 0;
     }
+
+    TTBound bound = (best <= alphaOrig) ? TTBound::UPPER_BOUND
+                  : (best >= beta)      ? TTBound::LOWER_BOUND
+                  :                       TTBound::EXACT;
+    tt.store(board.zobrist_key, static_cast<uint8_t>(depth), static_cast<int16_t>(scoreToTT(best, ply)), bound, bestMoveHere);
 
     return best;
 }
 
 
-uint16_t best_move(BitBoard& B, int minDepth, int maxTimeMs){
+uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTimeMs){
     MoveList list;
     GenerateMoves(B, list);
     std::sort(list.begin(), list.end(), [&](const uint16_t& a, const uint16_t& b){
@@ -171,7 +228,7 @@ uint16_t best_move(BitBoard& B, int minDepth, int maxTimeMs){
             if(!B.MakeMove(list[i]))
                 continue;
 
-            int score = -negamax(B, depth - 1, -beta, -alpha, 1, nodes, effectiveDeadline, stopped);
+            int score = -negamax(B, depth - 1, -beta, -alpha, 1, nodes, effectiveDeadline, stopped, tt);
             B.UnMakeMove(list[i]);
 
             if(stopped)

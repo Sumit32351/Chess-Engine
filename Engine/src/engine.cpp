@@ -14,7 +14,7 @@ void Engine::legalMovesForSquare(const BitBoard& B, const Square square, MoveLis
 }
 
 uint16_t Engine::getBestMove(BitBoard& B) {
-    return best_move(B, 6);
+    return best_move(B, tt, 6);
 }
 
 GAME_STATUS Engine::checkGameStatus(BitBoard& board) const{
