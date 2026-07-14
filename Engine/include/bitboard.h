@@ -25,10 +25,11 @@ struct PastBoardState{
     uint8_t castling_rights;
     Square en_passant_square;
     uint8_t halfmove;
+    uint64_t zobrist_key;
 
-    PastBoardState(PieceType to_piece, uint8_t castling_rights, Square en_passant_square, uint8_t halfmove) : 
+    PastBoardState(PieceType to_piece, uint8_t castling_rights, Square en_passant_square, uint8_t halfmove, uint64_t zobrist_key) :
         en_passant_square(en_passant_square), castling_rights(castling_rights),
-        piece(to_piece), halfmove(halfmove){};
+        piece(to_piece), halfmove(halfmove), zobrist_key(zobrist_key){};
 
     PastBoardState() = default;
 };
@@ -49,6 +50,7 @@ public:
     uint16_t fullmove = 0;
     PieceType board[64];
     Color color[64];
+    uint64_t zobrist_key = 0;
 
 
     void init();

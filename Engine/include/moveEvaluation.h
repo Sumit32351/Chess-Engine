@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <chrono>
 #include "bitboard.h"
+#include "zobrist.h"
 
 const uint64_t PIECE_VALUE[6] = {
     500ULL,
@@ -165,6 +166,7 @@ const int64_t KING_MIDGAME_ENDGAME[256] = {
     -30,-30,  0,  0,  0,  0,-30,-30,
     -50,-30,-30,-30,-30,-30,-30,-50
 };
+
 
 int evaluate(const BitBoard& board);
 int negamax(BitBoard& board, int depth, int alpha, int beta, int ply,

@@ -2,6 +2,7 @@
 #include "lookup.h"
 #include "utils.h"
 #include "masks.h"
+#include "zobrist.h"
 #include <string_view>
 #include <cctype>
 #include <iostream>
@@ -69,8 +70,9 @@ void BitBoard::load_fen(std::string_view fen) {
 
     ALL_PIECES = 0ULL;
     castling_rights = 0;
-    en_passant_square = NO_SQUARE; 
-    stack_ptr = 0; 
+    en_passant_square = NO_SQUARE;
+    stack_ptr = 0;
+    zobrist_key = 0ULL;
 
     // --- NEW: Wipe the Mailbox arrays ---
     for (int i = 0; i < 64; ++i) {
@@ -160,8 +162,18 @@ void BitBoard::load_fen(std::string_view fen) {
         PIECES[BLACK] |= bitboards[BLACK][p];
     }
     ALL_PIECES = PIECES[WHITE] | PIECES[BLACK];
-}
 
+    for(int i=0; i<64; ++i){
+        if(color[i] != NO_COLOR)
+            zobrist_key ^= PIECE_KEY[color[i]][board[i]][i];
+    }
+
+    zobrist_key ^= CASTLING_RIGHT_KEY[castling_rights];
+    if(en_passant_square != NO_SQUARE)
+        zobrist_key ^= EN_PASSANT_KEY[en_passant_square%8];
+    if(turn == BLACK)
+        zobrist_key ^= SIDE_KEY;
+}
 
 
 /*
@@ -192,29 +204,41 @@ bool BitBoard::is_square_attacked(Square square, bool color) const {
 */
 
 bool BitBoard::MakeMove(uint16_t move){
-    
+
     uint8_t from = (move & from_mask)>>10 , to = (move & to_mask)>>4;
     Flag flag = static_cast<Flag> (move & flag_mask);
-    
-    //Find concerned pieces directly from board representation    
+
+    //Find concerned pieces directly from board representation
     PieceType to_piece = board[to], from_piece = board[from];
-    
-    state_stack[stack_ptr] = PastBoardState(to_piece, castling_rights, en_passant_square, halfmove);
+
+    // Snapshot state (zobrist_key included) BEFORE any mutation, for UnMakeMove
+    state_stack[stack_ptr] = PastBoardState(to_piece, castling_rights, en_passant_square, halfmove, zobrist_key);
     stack_ptr++;
     halfmove++;
 
+    // XOR out the old castling rights / en-passant square, they may change below
+    zobrist_key ^= CASTLING_RIGHT_KEY[castling_rights];
+    if(en_passant_square != NO_SQUARE)
+        zobrist_key ^= EN_PASSANT_KEY[en_passant_square%8];
+
     //Erase piece from piece in current position(never empty so always erasable)
     bitboards[turn][from_piece] ^= 1ULL<<from;
+
+    //empty the from position
+    zobrist_key ^= PIECE_KEY[color[from]][board[from]][from];
     board[from] = NONE;
     color[from] = NO_COLOR;
 
-    if(from_piece == PAWN || to_piece != NONE) 
+    if(from_piece == PAWN || to_piece != NONE)
         halfmove = 0;
 
     //Erase target sqaure if occupied
-    if(to_piece != NONE)
+    if(to_piece != NONE){
         bitboards[1-turn][to_piece] ^= 1ULL<<to;
-    
+        zobrist_key ^= PIECE_KEY[1-turn][to_piece][to];
+    }
+
+
     //strip away castling rights if captured piece is rook
     if(to_piece == ROOK){
         if(to == 56) castling_rights &= ~(1);   // a8: black queenside
@@ -224,7 +248,7 @@ bool BitBoard::MakeMove(uint16_t move){
     }
 
     //Update castling rights
-    if(from_piece == KING) 
+    if(from_piece == KING)
         castling_rights &= ~(3<<(turn<<1));
 
     else if(from_piece == ROOK){
@@ -252,6 +276,8 @@ bool BitBoard::MakeMove(uint16_t move){
         case KING_SIDE_CASTLE:
             bitboards[turn][ROOK] ^= 1ULL<<(to+1);
             bitboards[turn][ROOK] ^= 1ULL<<(to-1);
+            zobrist_key ^= PIECE_KEY[turn][ROOK][to+1];
+            zobrist_key ^= PIECE_KEY[turn][ROOK][to-1];
             board[to+1] = NONE; color[to+1] = NO_COLOR;
             board[to-1] = ROOK; color[to-1] = static_cast<Color>(turn);
             break;
@@ -259,6 +285,8 @@ bool BitBoard::MakeMove(uint16_t move){
         case QUEEN_SIDE_CASTLE:
             bitboards[turn][ROOK] ^= 1ULL<<(to-2);
             bitboards[turn][ROOK] ^= 1ULL<<(to+1);
+            zobrist_key ^= PIECE_KEY[turn][ROOK][to-2];
+            zobrist_key ^= PIECE_KEY[turn][ROOK][to+1];
             board[to-2] = NONE; color[to-2] = NO_COLOR;
             board[to+1] = ROOK; color[to+1] = static_cast<Color>(turn);
             break;
@@ -269,11 +297,13 @@ bool BitBoard::MakeMove(uint16_t move){
         case EN_PASSANT :
             if(turn == 0) { // Black capturing White
                 bitboards[1-turn][PAWN] ^= 1ULL<<(to+8);
+                zobrist_key ^= PIECE_KEY[1-turn][PAWN][to+8];
                 board[to+8] = NONE;         // Clear the actual captured pawn
                 color[to+8] = NO_COLOR;
-            } else { 
+            } else {
                 bitboards[1-turn][PAWN] ^= 1ULL<<(to-8);
-                board[to-8] = NONE;         
+                zobrist_key ^= PIECE_KEY[1-turn][PAWN][to-8];
+                board[to-8] = NONE;
                 color[to-8] = NO_COLOR;
             }
             break;
@@ -312,8 +342,17 @@ bool BitBoard::MakeMove(uint16_t move){
     }
 
     bitboards[turn][from_piece] ^= 1ULL<<to;
+    zobrist_key ^= PIECE_KEY[turn][from_piece][to];
     board[to] = from_piece;
     color[to] = static_cast<Color>(turn);
+
+    // XOR in the new castling rights / en-passant square
+    zobrist_key ^= CASTLING_RIGHT_KEY[castling_rights];
+    if(en_passant_square != NO_SQUARE)
+        zobrist_key ^= EN_PASSANT_KEY[en_passant_square%8];
+
+    // side to move always flips
+    zobrist_key ^= SIDE_KEY;
 
     PIECES[0] &= 0;
     PIECES[1] &= 0;
@@ -329,7 +368,7 @@ bool BitBoard::MakeMove(uint16_t move){
     if(is_square_attacked(static_cast<Square> (__builtin_ctzll(bitboards[turn^1][KING])), turn^1)){
         UnMakeMove(move);
         return false;
-    } 
+    }
 
     return true;
 }
@@ -341,6 +380,7 @@ void BitBoard::UnMakeMove(uint16_t move){
     
     stack_ptr--;
     PastBoardState pastState(state_stack[stack_ptr]);
+    zobrist_key = pastState.zobrist_key;
     turn ^= 1;   // the turn during makeMove
     
     // to_piece->captured piece, from_piece -> final piece after moving
