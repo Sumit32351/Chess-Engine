@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <climits>
 #include <chrono>
+#include <iostream>
 
 constexpr int MATE = 32000;
 constexpr int INF = 1000000000;
@@ -86,7 +87,7 @@ int evaluate(const BitBoard& board){
     return scoreMine - scoreOther;
 }
 
-int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, long long& nodes,
+int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, uint64_t& nodes,
     std::chrono::steady_clock::time_point deadline, bool& stopped, TranspositionTable& tt){
 
     if(stopped)
@@ -120,7 +121,7 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, long long&
     }
 
     if(depth == 0)
-        return quiescence_search(board, alpha, beta);
+        return quiescence_search(board, alpha, beta, nodes);
 
     MoveList list;
     GenerateMoves(board, list);
@@ -182,6 +183,7 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, long long&
 
 
 uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTimeMs){
+    auto start = std::chrono::steady_clock::now();
     MoveList list;
     GenerateMoves(B, list);
     std::sort(list.begin(), list.end(), [&](const uint16_t& a, const uint16_t& b){
@@ -205,7 +207,7 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
     uint16_t bestMove = list.size() > 0 ? list[0] : 0;
 
     auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(maxTimeMs);
-    long long nodes = 0;
+    uint64_t nodes = 0;
     bool stopped = false;
 
     for(int depth = 1; ; ++depth){
@@ -255,12 +257,18 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
         }
     }
 
+    auto end = std::chrono::steady_clock::now();
+    auto time_taken_ms = std::chrono::duration_cast<std::chrono::milliseconds>(end-start).count();
+    uint64_t nps = time_taken_ms > 0 ? nodes * 1000 / time_taken_ms : nodes;
+    std::cout<<"Time Taken : "<< time_taken_ms << "ms Nodes Processed : "<<
+       nodes << " NPS : "<< nps <<std::endl;
+
     return bestMove;
 }
 
-int quiescence_search(BitBoard& B, int alpha, int beta){
+int quiescence_search(BitBoard& B, int alpha, int beta, uint64_t& nodes){
+    ++nodes;
     int stand_pat = evaluate(B);
-
     if(stand_pat >= beta) 
         return beta;
 
@@ -289,7 +297,7 @@ int quiescence_search(BitBoard& B, int alpha, int beta){
         if(!B.MakeMove(move))
             continue;
 
-        int score = -quiescence_search(B, -beta,-alpha);
+        int score = -quiescence_search(B, -beta,-alpha, nodes);
         B.UnMakeMove(move);
 
         if(score >= beta)

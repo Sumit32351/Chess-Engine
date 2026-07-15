@@ -43,7 +43,8 @@ set(MOVEGEN_TEST_SCRIPT
 # All your source files
 add_executable(ChessEngine
     ##${ENGINE_TEST_SCRIPT}
-    ${MOVEGEN_TEST_SCRIPT}
+    ##${MOVEGEN_TEST_SCRIPT}
+    main.cpp
     ${ENGINE_SRC}
     ${CONTROLLER_SRC}
     ${UI_SRC}
