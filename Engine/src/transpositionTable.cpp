@@ -8,7 +8,7 @@ static size_t nextPow2(size_t n){
 }
 
 TranspositionTable::TranspositionTable(size_t sizeMB){
-    size_t bytes = sizeMB * 1024ULL * 1024ULL;
+    size_t bytes = sizeMB*1024ULL*1024ULL;
     size_t entries = nextPow2(bytes / sizeof(TTEntry));
     table.assign(entries, TTEntry{});
     mask = entries - 1;
@@ -18,6 +18,7 @@ const TTEntry* TranspositionTable::probe(uint64_t key) const {
     const TTEntry& e = table[key & mask];
     return (e.valid && e.key == key) ? &e : nullptr;
 }
+
 
 void TranspositionTable::store(uint64_t key, uint8_t depth, int16_t score, TTBound bound, uint16_t move){
     TTEntry& e = table[key & mask];

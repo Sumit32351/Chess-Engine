@@ -7,10 +7,10 @@ enum class TTBound : uint8_t { EXACT, LOWER_BOUND, UPPER_BOUND };
 struct TTEntry {
     uint64_t key = 0;
     uint16_t move = 0;          // packed move format (masks.h), 0 = none
-    int16_t  score = 0;         // mate-adjusted for storage, ply-independent
-    uint8_t  depth = 0;
-    TTBound  bound = TTBound::EXACT;
-    bool     valid = false;     // distinguishes an empty slot from a real key==0
+    int16_t score = 0;         // mate-adjusted for storage, ply-independent
+    uint8_t depth = 0;
+    TTBound bound = TTBound::EXACT;
+    bool valid = false;     // distinguishes an empty slot from a real key==0
 };
 
 class TranspositionTable {
