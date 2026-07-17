@@ -12,7 +12,7 @@ void UserInterface::handleMouseClick(int button, int action, int mods){
     // at the bottom of the window, so flip the pixel row before storing it.
     col = max(0, min(BOARD_SIZE-1, (int)(mouseX / (WINDOW_WIDTH / BOARD_SIZE))));
     row = BOARD_SIZE - 1 - max(0, min(7, (int)(mouseY / (WINDOW_HEIGHT / BOARD_SIZE))));
-    cout<< row<< " "<< col << std::endl;
+    // cout<< row<< " "<< col << std::endl;
 }
 
 UserInterface::UserInterface(){

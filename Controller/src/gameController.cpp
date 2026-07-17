@@ -12,6 +12,10 @@ void gameController::run(){
 
 
         //continue the running game
+        // note that after the move is made by any side, 
+        // the checkGameStatus() runs thus, checks that a move is possible
+        // therefore, any side will have atleast 1 valid move possible if they get a turn
+
         if(B.turn == bot){
             
             uint16_t move = E.getBestMove(B);
@@ -19,7 +23,8 @@ void gameController::run(){
             U.draw(B, fromSquare , validMoves, awaitingPromotion, promotionSquare, static_cast<Color>(B.turn));
             updateGameStatus();
 
-            std::cout<< "Engine made a move\n";
+            B.push_move(move);
+            print_previous_move();
 
         }else{
 
@@ -37,14 +42,14 @@ void gameController::run(){
                 if(!userActionIsValid())
                     continue;
 
-                std::cout<<"User action valid\n";
+                //std::cout<<"User action valid\n";
                 manifestUserAction();
             }
-            std::cout<<"User made an action\n";
+            // std::cout<<"User made an action\n";
 
             U.draw(B, fromSquare, validMoves, awaitingPromotion, promotionSquare, static_cast<Color>(B.turn));
             updateGameStatus();
-
+            
         }
     }
 }
@@ -106,7 +111,10 @@ void gameController::manifestUserAction(){
         fromSquare = NO_SQUARE;
         validMoves.clear();
 
+        B.push_move(move);
+        print_previous_move();
     }
+
 }
 
 PieceType gameController::promotionChoiceForClick(Square clicked) const{
@@ -169,4 +177,15 @@ void gameController::resolvePromotionSelection(){
 
 void gameController::updateGameStatus(){
     status = E.checkGameStatus(B);
+}
+
+void gameController::print_previous_move(){
+
+    uint16_t move = B.get_previous_move();
+    uint8_t from = (move & from_mask)>>10, to = (move & to_mask)>>4;
+
+    std::cout << Color_names[1-B.turn]<<" "; // Since makemove flips a turn and we are printing previous move
+    std::cout<< static_cast<char>('A' + from/8)<< (from%8 + 1)<< " -> ";
+    std::cout << static_cast<char>('A' + to/8) << (to%8 + 1) << std::endl;
+
 }

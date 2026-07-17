@@ -26,6 +26,8 @@ private:
 
     PieceType promotionChoiceForClick(Square clicked) const;
 
+    void print_previous_move();
+    
 public:
     gameController(Color botColour) : bot(botColour){
         B.init();
@@ -43,4 +45,5 @@ public:
 
     void updateGameStatus();
 
+    
 };

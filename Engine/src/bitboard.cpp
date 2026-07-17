@@ -499,3 +499,11 @@ void BitBoard::UnMakeMove(uint16_t move){
 
     ALL_PIECES = PIECES[0] | PIECES[1];
 }
+
+uint16_t BitBoard::get_previous_move(){
+    return move_history.top();
+}
+
+void BitBoard::push_move(uint16_t move){
+    return move_history.push(move);
+}

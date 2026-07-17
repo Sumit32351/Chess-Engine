@@ -3,6 +3,8 @@
 #include <array>
 #include <string_view>
 #include <cctype>
+#include <stack>
+
 #include "masks.h"
 
 enum Color : int {BLACK, WHITE, NO_COLOR};
@@ -38,6 +40,7 @@ struct BitBoard{
 private:    
     PastBoardState state_stack[1024];
     uint16_t stack_ptr = 0;
+    std::stack<uint16_t> move_history;
 
 public:
     uint64_t bitboards[2][6];
@@ -53,14 +56,29 @@ public:
     uint64_t zobrist_key = 0;
 
 
+/*
+    member functions
+*/
+
     void init();
+
     void print() const;
+
     bool is_square_attacked(Square square, bool color) const;
+
     bool MakeMove(uint16_t move);
+
     void UnMakeMove(uint16_t move);
+
     void load_fen(std::string_view fen);
+
     bool isCapture(uint16_t move) const;
+
     bool kingIncheck() const ;
+
+    uint16_t get_previous_move();
+
+    void push_move(uint16_t move);
 };
 
 
@@ -144,3 +162,5 @@ public:
     }
     
 };
+
+const char* const Color_names[] = {"BLACK", "WHITE", "NO_COLOR"};
