@@ -18,6 +18,7 @@ constexpr int INF = 1000000000;
 struct DepthStats {
     int depth;
     uint64_t nodes;
+    uint64_t qnodes;
     long long time_ms;
     bool partial;
 };
@@ -98,14 +99,14 @@ int evaluate(const BitBoard& board){
     return scoreMine - scoreOther;
 }
 
-int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, uint64_t& nodes,
-    std::chrono::steady_clock::time_point deadline, bool& stopped, TranspositionTable& tt, uint64_t& tt_hits){
+int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, SearchStats& stats,
+    std::chrono::steady_clock::time_point deadline, bool& stopped, TranspositionTable& tt){
 
     if(stopped)
         return 0;
 
     // Checking the clock is relatively expensive, so every 4096 nodes.
-    if((++nodes & 4095) == 0 && std::chrono::steady_clock::now() >= deadline){
+    if((++stats.nodes & 4095) == 0 && std::chrono::steady_clock::now() >= deadline){
         stopped = true;
         return 0;
     }
@@ -117,7 +118,7 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, uint64_t& 
         ttMove = entry->move;
 
         if(entry->depth >= depth){
-            tt_hits++;
+            stats.tt_hits++;
             int score = scoreFromTT(entry->score, ply);
 
             if(entry->bound == TTBound::EXACT)
@@ -133,7 +134,7 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, uint64_t& 
     }
 
     if(depth == 0)
-        return quiescence_search(board, alpha, beta, nodes);
+        return quiescence_search(board, alpha, beta, stats);
 
     MoveList list;
     GenerateMoves(board, list);
@@ -159,7 +160,7 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, uint64_t& 
 
         foundLegalMove = true;
 
-        int score = -negamax(board, depth - 1, -beta, -alpha, ply+1, nodes, deadline, stopped, tt, tt_hits);
+        int score = -negamax(board, depth - 1, -beta, -alpha, ply+1, stats, deadline, stopped, tt);
         board.UnMakeMove(list[i]);
 
         // The subtree we just returned from was abandoned mid-search - its score
@@ -219,8 +220,7 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
     uint16_t bestMove = list.size() > 0 ? list[0] : 0;
 
     auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(maxTimeMs);
-    uint64_t nodes = 0;
-    uint64_t tt_hits = 0;
+    SearchStats stats;
     bool stopped = false;
     int depth = 1;
     std::vector<DepthStats> depthHistory;
@@ -235,7 +235,8 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
 
         auto effectiveDeadline = timeLimited ? deadline : std::chrono::steady_clock::time_point::max();
         auto iterStart = std::chrono::steady_clock::now();
-        uint64_t nodesBefore = nodes;
+        uint64_t nodesBefore = stats.nodes;
+        uint64_t qnodesBefore = stats.qnodes;
 
         int alpha = -INF;
         int beta = INF;
@@ -246,7 +247,7 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
             if(!B.MakeMove(list[i]))
                 continue;
 
-            int score = -negamax(B, depth - 1, -beta, -alpha, 1, nodes, effectiveDeadline, stopped, tt, tt_hits);
+            int score = -negamax(B, depth - 1, -beta, -alpha, 1, stats, effectiveDeadline, stopped, tt);
             B.UnMakeMove(list[i]);
 
             if(stopped)
@@ -262,7 +263,7 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
 
         auto iterEnd = std::chrono::steady_clock::now();
         long long iterMs = std::chrono::duration_cast<std::chrono::milliseconds>(iterEnd-iterStart).count();
-        depthHistory.push_back({depth, nodes - nodesBefore, iterMs, stopped});
+        depthHistory.push_back({depth, stats.nodes - nodesBefore, stats.qnodes - qnodesBefore, iterMs, stopped});
 
         // This iteration didn't finish - its partial ordering across root moves
         // isn't a fair comparison, so keep the previous (fully-searched) depth's move.
@@ -279,14 +280,15 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
 
     auto end = std::chrono::steady_clock::now();
     auto time_taken_ms = std::chrono::duration_cast<std::chrono::milliseconds>(end-start).count();
-    uint64_t nps = time_taken_ms > 0 ? nodes * 1000 / time_taken_ms : nodes;
+    uint64_t totalNodes = stats.nodes + stats.qnodes;
+    uint64_t nps = time_taken_ms > 0 ? totalNodes * 1000 / time_taken_ms : totalNodes;
 
     // Per-depth breakdown: nodes/time per iterative-deepening iteration, plus
     // effective branching factor (nodes[d] / nodes[d-1]) to gauge pruning quality.
-    std::cout<<"Depth  Time(ms)  Nodes       EBF"<<std::endl;
+    std::cout<<"Depth  Time(ms)  Nodes       QNodes      EBF"<<std::endl;
     uint64_t prevNodes = 0;
     for(const DepthStats& d : depthHistory){
-        std::cout<<"  "<<d.depth<<"    "<<d.time_ms<<"    "<<d.nodes;
+        std::cout<<"  "<<d.depth<<"    "<<d.time_ms<<"    "<<d.nodes<<"    "<<d.qnodes;
         if(prevNodes > 0)
             std::cout<<"    "<<(static_cast<double>(d.nodes) / prevNodes);
         if(d.partial)
@@ -299,16 +301,18 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
     std::cout<< "__________________________________"<<std::endl;
     std::cout<<"| Max Depth       |   "<<depth <<std::endl;
     std::cout<<"| Time Taken      |   "<< time_taken_ms << std::endl;
-    std::cout<<"| Nodes Processed |   "<< nodes <<std::endl;
+    std::cout<<"| Main Nodes      |   "<< stats.nodes <<std::endl;
+    std::cout<<"| QSearch Nodes   |   "<< stats.qnodes <<std::endl;
+    std::cout<<"| Total Nodes     |   "<< totalNodes <<std::endl;
     std::cout<<"| NPS             |   "<< nps <<std::endl;
-    std::cout<<"| TT hits         |   "<<tt_hits<<std::endl;
+    std::cout<<"| TT hits         |   "<<stats.tt_hits<<std::endl;
     std::cout<<"___________________________________"<<std::endl;
 
     return bestMove;
 }
 
-int quiescence_search(BitBoard& B, int alpha, int beta, uint64_t& nodes){
-    ++nodes;
+int quiescence_search(BitBoard& B, int alpha, int beta, SearchStats& stats){
+    ++stats.qnodes;
     int stand_pat = evaluate(B);
     if(stand_pat >= beta) 
         return beta;
@@ -338,7 +342,7 @@ int quiescence_search(BitBoard& B, int alpha, int beta, uint64_t& nodes){
         if(!B.MakeMove(move))
             continue;
 
-        int score = -quiescence_search(B, -beta,-alpha, nodes);
+        int score = -quiescence_search(B, -beta,-alpha, stats);
         B.UnMakeMove(move);
 
         if(score >= beta)

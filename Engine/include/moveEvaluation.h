@@ -169,10 +169,19 @@ const int64_t KING_MIDGAME_ENDGAME[256] = {
 };
 
 
+// Search-wide counters threaded through negamax/quiescence_search by reference -
+// nodes and qnodes are tracked separately so quiescence cost can be told apart
+// from the main tree's.
+struct SearchStats {
+    uint64_t nodes = 0;
+    uint64_t qnodes = 0;
+    uint64_t tt_hits = 0;
+};
+
 int evaluate(const BitBoard& board);
 int negamax(BitBoard& board, int depth, int alpha, int beta, int ply,
-            uint64_t& nodes, std::chrono::steady_clock::time_point deadline, bool& stopped,
-            TranspositionTable& tt, uint64_t& tt_hits);
-int quiescence_search(BitBoard& B, int alpha, int beta, uint64_t& nodes);
+            SearchStats& stats, std::chrono::steady_clock::time_point deadline, bool& stopped,
+            TranspositionTable& tt);
+int quiescence_search(BitBoard& B, int alpha, int beta, SearchStats& stats);
 uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth = 4, int maxTimeMs = 5000);
 extern const int (&moveOrder)[6][6];
