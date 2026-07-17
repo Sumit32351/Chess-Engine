@@ -153,12 +153,14 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, SearchStat
     int best = -INF;
     uint16_t bestMoveHere = 0;
     bool foundLegalMove = false;
+    int movesSearched = 0;
 
     for(int i = 0; i < list.size(); ++i){
         if(!board.MakeMove(list[i]))
             continue;
 
         foundLegalMove = true;
+        ++movesSearched;
 
         int score = -negamax(board, depth - 1, -beta, -alpha, ply+1, stats, deadline, stopped, tt);
         board.UnMakeMove(list[i]);
@@ -173,8 +175,14 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, SearchStat
             bestMoveHere = list[i];
         }
         alpha = std::max(alpha, best);
-        if(alpha >= beta)
+        if(alpha >= beta){
+            // Move-ordering quality: a cutoff on the very first move tried is the
+            // ideal case (the strongest move was searched first with no wasted work).
+            ++stats.cutoffs;
+            if(movesSearched == 1)
+                ++stats.first_move_cutoffs;
             break;
+        }
     }
 
     // No legal moves
@@ -297,6 +305,9 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
         prevNodes = d.nodes;
     }
 
+    double ttHitRate = stats.nodes > 0 ? 100.0 * stats.tt_hits / stats.nodes : 0.0;
+    double firstMoveCutoffRate = stats.cutoffs > 0 ? 100.0 * stats.first_move_cutoffs / stats.cutoffs : 0.0;
+
     // better output format
     std::cout<< "__________________________________"<<std::endl;
     std::cout<<"| Max Depth       |   "<<depth <<std::endl;
@@ -305,7 +316,9 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
     std::cout<<"| QSearch Nodes   |   "<< stats.qnodes <<std::endl;
     std::cout<<"| Total Nodes     |   "<< totalNodes <<std::endl;
     std::cout<<"| NPS             |   "<< nps <<std::endl;
-    std::cout<<"| TT hits         |   "<<stats.tt_hits<<std::endl;
+    std::cout<<"| TT hits         |   "<<stats.tt_hits<<" ("<<ttHitRate<<"%)"<<std::endl;
+    std::cout<<"| Cutoffs         |   "<<stats.cutoffs<<std::endl;
+    std::cout<<"| 1st-Move Cutoff |   "<<firstMoveCutoffRate<<"%"<<std::endl;
     std::cout<<"___________________________________"<<std::endl;
 
     return bestMove;

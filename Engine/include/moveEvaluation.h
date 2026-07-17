@@ -176,6 +176,8 @@ struct SearchStats {
     uint64_t nodes = 0;
     uint64_t qnodes = 0;
     uint64_t tt_hits = 0;
+    uint64_t cutoffs = 0;             // beta cutoffs (fail-highs) in negamax
+    uint64_t first_move_cutoffs = 0;  // of those, how many were on the first move tried - a move-ordering quality signal
 };
 
 int evaluate(const BitBoard& board);
