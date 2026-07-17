@@ -172,7 +172,7 @@ const int64_t KING_MIDGAME_ENDGAME[256] = {
 int evaluate(const BitBoard& board);
 int negamax(BitBoard& board, int depth, int alpha, int beta, int ply,
             uint64_t& nodes, std::chrono::steady_clock::time_point deadline, bool& stopped,
-            TranspositionTable& tt);
+            TranspositionTable& tt, uint64_t& tt_hits);
 int quiescence_search(BitBoard& B, int alpha, int beta, uint64_t& nodes);
 uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth = 4, int maxTimeMs = 5000);
 extern const int (&moveOrder)[6][6];

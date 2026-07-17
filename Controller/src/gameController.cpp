@@ -13,20 +13,20 @@ void gameController::run(){
 
         //continue the running game
         if(B.turn == bot){
-
+            
             uint16_t move = E.getBestMove(B);
             B.MakeMove(move);
             U.draw(B, fromSquare , validMoves, awaitingPromotion, promotionSquare, static_cast<Color>(B.turn));
             updateGameStatus();
 
             std::cout<< "Engine made a move\n";
+
         }else{
 
             //listen if user did some action, reiterate if user did not do some action
             if(!U.listenToUserAction())
                 continue;
 
-            std::cout<< "Entered Decision loop ";
             //resetListener for ui since we already entered decision loop
             U.resetListener();
 
@@ -40,9 +40,9 @@ void gameController::run(){
                 std::cout<<"User action valid\n";
                 manifestUserAction();
             }
+            std::cout<<"User made an action\n";
 
             U.draw(B, fromSquare, validMoves, awaitingPromotion, promotionSquare, static_cast<Color>(B.turn));
-
             updateGameStatus();
 
         }

@@ -88,7 +88,7 @@ int evaluate(const BitBoard& board){
 }
 
 int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, uint64_t& nodes,
-    std::chrono::steady_clock::time_point deadline, bool& stopped, TranspositionTable& tt){
+    std::chrono::steady_clock::time_point deadline, bool& stopped, TranspositionTable& tt, uint64_t& tt_hits){
 
     if(stopped)
         return 0;
@@ -106,6 +106,7 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, uint64_t& 
         ttMove = entry->move;
 
         if(entry->depth >= depth){
+            tt_hits++;
             int score = scoreFromTT(entry->score, ply);
 
             if(entry->bound == TTBound::EXACT)
@@ -147,7 +148,7 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, uint64_t& 
 
         foundLegalMove = true;
 
-        int score = -negamax(board, depth - 1, -beta, -alpha, ply+1, nodes, deadline, stopped, tt);
+        int score = -negamax(board, depth - 1, -beta, -alpha, ply+1, nodes, deadline, stopped, tt, tt_hits);
         board.UnMakeMove(list[i]);
 
         // The subtree we just returned from was abandoned mid-search - its score
@@ -208,9 +209,10 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
 
     auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(maxTimeMs);
     uint64_t nodes = 0;
+    uint64_t tt_hits = 0;
     bool stopped = false;
-
-    for(int depth = 1; ; ++depth){
+    int depth = 1;
+    for(; ; ++depth){
         // Below minDepth we always finish the iteration, no matter the clock -
         // guarantees a minimum search quality even under a tight time budget.
         // (An unreachable deadline keeps negamax's internal check from firing too.)
@@ -230,7 +232,7 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
             if(!B.MakeMove(list[i]))
                 continue;
 
-            int score = -negamax(B, depth - 1, -beta, -alpha, 1, nodes, effectiveDeadline, stopped, tt);
+            int score = -negamax(B, depth - 1, -beta, -alpha, 1, nodes, effectiveDeadline, stopped, tt, tt_hits);
             B.UnMakeMove(list[i]);
 
             if(stopped)
@@ -260,8 +262,15 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
     auto end = std::chrono::steady_clock::now();
     auto time_taken_ms = std::chrono::duration_cast<std::chrono::milliseconds>(end-start).count();
     uint64_t nps = time_taken_ms > 0 ? nodes * 1000 / time_taken_ms : nodes;
-    std::cout<<"Time Taken : "<< time_taken_ms << "ms Nodes Processed : "<<
-       nodes << " NPS : "<< nps <<std::endl;
+
+    // better output format 
+    std::cout<< "__________________________________"<<std::endl;
+    std::cout<<"| Max Depth       |   "<<depth <<std::endl;
+    std::cout<<"| Time Taken      |   "<< time_taken_ms << std::endl;
+    std::cout<<"| Nodes Processed |   "<< nodes <<std::endl;
+    std::cout<<"| NPS             |   "<< nps <<std::endl;
+    std::cout<<"| TT hits         |   "<<tt_hits<<std::endl;
+    std::cout<<"___________________________________"<<std::endl;
 
     return bestMove;
 }
