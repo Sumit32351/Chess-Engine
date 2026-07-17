@@ -7,6 +7,7 @@
 #include <climits>
 #include <chrono>
 #include <iostream>
+#include <iomanip>
 #include <vector>
 
 constexpr int MATE = 32000;
@@ -293,12 +294,18 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
 
     // Per-depth breakdown: nodes/time per iterative-deepening iteration, plus
     // effective branching factor (nodes[d] / nodes[d-1]) to gauge pruning quality.
-    std::cout<<"Depth  Time(ms)  Nodes       QNodes      EBF"<<std::endl;
+    std::cout<<std::right
+        <<std::setw(7)<<"Depth"<<std::setw(12)<<"Time(ms)"
+        <<std::setw(14)<<"Nodes"<<std::setw(14)<<"QNodes"<<std::setw(10)<<"EBF"<<std::endl;
     uint64_t prevNodes = 0;
+    std::cout<<std::fixed<<std::setprecision(2);
     for(const DepthStats& d : depthHistory){
-        std::cout<<"  "<<d.depth<<"    "<<d.time_ms<<"    "<<d.nodes<<"    "<<d.qnodes;
+        std::cout<<std::setw(7)<<d.depth<<std::setw(12)<<d.time_ms
+            <<std::setw(14)<<d.nodes<<std::setw(14)<<d.qnodes<<std::setw(10);
         if(prevNodes > 0)
-            std::cout<<"    "<<(static_cast<double>(d.nodes) / prevNodes);
+            std::cout<<(static_cast<double>(d.nodes) / prevNodes);
+        else
+            std::cout<<"-";
         if(d.partial)
             std::cout<<"  (partial)";
         std::cout<<std::endl;
