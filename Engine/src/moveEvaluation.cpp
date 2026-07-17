@@ -7,9 +7,20 @@
 #include <climits>
 #include <chrono>
 #include <iostream>
+#include <vector>
 
 constexpr int MATE = 32000;
 constexpr int INF = 1000000000;
+
+// One iterative-deepening iteration's stats, used for the per-depth breakdown
+// printed by best_move() - "partial" marks an iteration abandoned mid-search
+// when the time budget ran out.
+struct DepthStats {
+    int depth;
+    uint64_t nodes;
+    long long time_ms;
+    bool partial;
+};
 
 // Mate scores are ply-relative (e.g. -MATE + ply), so they must be normalized
 // to be ply-independent before storing in the TT, and re-derived on lookup -
@@ -212,6 +223,7 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
     uint64_t tt_hits = 0;
     bool stopped = false;
     int depth = 1;
+    std::vector<DepthStats> depthHistory;
     for(; ; ++depth){
         // Below minDepth we always finish the iteration, no matter the clock -
         // guarantees a minimum search quality even under a tight time budget.
@@ -222,6 +234,8 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
             break;
 
         auto effectiveDeadline = timeLimited ? deadline : std::chrono::steady_clock::time_point::max();
+        auto iterStart = std::chrono::steady_clock::now();
+        uint64_t nodesBefore = nodes;
 
         int alpha = -INF;
         int beta = INF;
@@ -246,6 +260,10 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
             alpha = std::max(alpha, bestScore);
         }
 
+        auto iterEnd = std::chrono::steady_clock::now();
+        long long iterMs = std::chrono::duration_cast<std::chrono::milliseconds>(iterEnd-iterStart).count();
+        depthHistory.push_back({depth, nodes - nodesBefore, iterMs, stopped});
+
         // This iteration didn't finish - its partial ordering across root moves
         // isn't a fair comparison, so keep the previous (fully-searched) depth's move.
         if(stopped)
@@ -263,7 +281,21 @@ uint16_t best_move(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTim
     auto time_taken_ms = std::chrono::duration_cast<std::chrono::milliseconds>(end-start).count();
     uint64_t nps = time_taken_ms > 0 ? nodes * 1000 / time_taken_ms : nodes;
 
-    // better output format 
+    // Per-depth breakdown: nodes/time per iterative-deepening iteration, plus
+    // effective branching factor (nodes[d] / nodes[d-1]) to gauge pruning quality.
+    std::cout<<"Depth  Time(ms)  Nodes       EBF"<<std::endl;
+    uint64_t prevNodes = 0;
+    for(const DepthStats& d : depthHistory){
+        std::cout<<"  "<<d.depth<<"    "<<d.time_ms<<"    "<<d.nodes;
+        if(prevNodes > 0)
+            std::cout<<"    "<<(static_cast<double>(d.nodes) / prevNodes);
+        if(d.partial)
+            std::cout<<"  (partial)";
+        std::cout<<std::endl;
+        prevNodes = d.nodes;
+    }
+
+    // better output format
     std::cout<< "__________________________________"<<std::endl;
     std::cout<<"| Max Depth       |   "<<depth <<std::endl;
     std::cout<<"| Time Taken      |   "<< time_taken_ms << std::endl;
