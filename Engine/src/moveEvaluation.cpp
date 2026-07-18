@@ -116,17 +116,20 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, SearchStat
     uint16_t ttMove = 0;
 
     if(const TTEntry* entry = tt.probe(board.zobrist_key)){
-        ttMove = entry->move;
+        ttMove = entry->move();
 
-        if(entry->depth >= depth){
+        if(entry->depth() >= static_cast<uint64_t>(depth)){
             stats.tt_hits++;
-            int score = scoreFromTT(entry->score, ply);
+            // score() returns the raw 16 bits; reinterpret as signed to recover
+            // the mate-adjusted (possibly negative) score before de-normalizing.
+            int score = scoreFromTT(static_cast<int16_t>(entry->score()), ply);
 
-            if(entry->bound == TTBound::EXACT)
+            TTBound bound = static_cast<TTBound>(entry->bound());
+            if(bound == TTBound::EXACT)
                 return score;
-            else if(entry->bound == TTBound::LOWER_BOUND)
+            else if(bound == TTBound::LOWER_BOUND)
                 alpha = std::max(alpha, score);
-            else if(entry->bound == TTBound::UPPER_BOUND)
+            else if(bound == TTBound::UPPER_BOUND)
                 beta = std::min(beta, score);
 
             if(alpha >= beta)
@@ -198,7 +201,14 @@ int negamax(BitBoard& board, int depth, int alpha, int beta, int ply, SearchStat
     TTBound bound = (best <= alphaOrig) ? TTBound::UPPER_BOUND
                   : (best >= beta)      ? TTBound::LOWER_BOUND
                   :                       TTBound::EXACT;
-    tt.store(board.zobrist_key, static_cast<uint8_t>(depth), static_cast<int16_t>(scoreToTT(best, ply)), bound, bestMoveHere);
+    // Pack fields for the new uint64_t-backed TTEntry. The score is masked down
+    // to 16 bits (via int16_t) so a negative mate score can't spill into the
+    // move/depth fields when store() shifts it into place.
+    tt.store(board.zobrist_key,
+             bestMoveHere,
+             static_cast<uint16_t>(static_cast<int16_t>(scoreToTT(best, ply))),
+             static_cast<uint64_t>(depth),
+             static_cast<uint64_t>(bound));
 
     return best;
 }
