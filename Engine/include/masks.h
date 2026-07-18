@@ -62,3 +62,11 @@ const uint8_t Q = 0x08;
 const uint8_t K = 0x04;
 const uint8_t q = 0x02;
 const uint8_t k = 0x01;
+
+// TT entry related masks
+const uint64_t move_mask = 0xFFFFULL << 48;
+const uint64_t score_mask = 0xFFFFULL << 32;
+const uint64_t depth_mask = 0xFFULL<<24;
+const uint64_t bound_mask = 0x3ULL << 22;
+const uint64_t valid_mask = 0x1ULL << 21;
+const uint64_t active_mask = 0x1ULL << 20;

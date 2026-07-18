@@ -92,44 +92,44 @@ public:
 
     MoveList() : m_count(0) {}
    
-    inline void push_back(uint16_t move){
+    void push_back(uint16_t move){
         m_moves[m_count++] = move;
     }
 
-    inline int size() const {
+    int size() const {
         return m_count;
     }
     
-    inline void clear(){
+    void clear(){
         m_count = 0;
     }
 
-    inline uint16_t operator[](int index) const {
+    uint16_t operator[](int index) const {
         return m_moves[index];
     }
 
-    inline uint16_t& operator[](int index) {
+    uint16_t& operator[](int index) {
         return m_moves[index];
     }
 
    
-    inline uint16_t* begin() { 
+    uint16_t* begin() { 
         return &m_moves[0]; 
     }
 
-    inline uint16_t* end() { 
+    uint16_t* end() { 
         return &m_moves[0]+ m_count; 
     }
 
-    inline const uint16_t* begin() const { 
+    const uint16_t* begin() const { 
         return &m_moves[0]; 
     }
 
-    inline const uint16_t* end() const{ 
+    const uint16_t* end() const{ 
         return &m_moves[0]+ m_count; 
     }  
 
-    inline bool containsMove(uint16_t move) const{
+    bool containsMove(uint16_t move) const{
         for(int i=0; i<m_count; ++i){
             if(move == m_moves[i]) return true;
         }
@@ -138,7 +138,7 @@ public:
     }
 
     // notice containsMove must be used before this
-    inline uint16_t findMove(uint16_t move) const{
+    uint16_t findMove(uint16_t move) const{
         for(int i=0; i<m_count; ++i){
             if(move == m_moves[i]) return m_moves[i];
         }
@@ -146,7 +146,7 @@ public:
     }
 
 
-    inline bool containsUnflaggedMove(uint16_t move) const{
+    bool containsUnflaggedMove(uint16_t move) const{
         for(int i=0; i<m_count; ++i){
             if(m_moves[i] >> 4 == move >> 4) return true;
         }
@@ -154,7 +154,7 @@ public:
     }
 
     // notice containsUnflaggedMove must be used before this
-    inline uint16_t findUnflaggedMove(uint16_t move) const{
+    uint16_t findUnflaggedMove(uint16_t move) const{
         for(int i=0; i<m_count; ++i){
             if(move >> 4 == m_moves[i] >> 4) return m_moves[i];
         }
