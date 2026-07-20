@@ -1,6 +1,8 @@
 #include "transpositionTable.h"
 #include <algorithm>
 
+constexpr int MATE = 32000;
+
 static size_t nextPow2(size_t n){
     size_t p = 1;
     while(p < n) p <<= 1;
@@ -38,3 +40,15 @@ void TranspositionTable::store(uint64_t zobrist_key, uint64_t move, uint64_t sco
 void TranspositionTable::clear(){
     std::fill(table.begin(), table.end(), TTEntry{});
 }
+
+int scoreToTT(int score, int ply){
+    if(score >= MATE - 1000) return score + ply;
+    if(score <= -MATE + 1000) return score - ply;
+    return score;
+}
+
+int scoreFromTT(int score, int ply){
+    if(score >= MATE - 1000) return score - ply;
+    if(score <= -MATE + 1000) return score + ply;
+    return score;
+};

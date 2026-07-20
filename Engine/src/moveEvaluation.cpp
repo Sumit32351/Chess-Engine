@@ -24,21 +24,9 @@ struct DepthStats {
     bool partial;
 };
 
-// Mate scores are ply-relative (e.g. -MATE + ply), so they must be normalized
-// to be ply-independent before storing in the TT, and re-derived on lookup -
-// otherwise a mate stored at one ply is misread as a different mate distance
-// when probed from another ply.
-static int scoreToTT(int score, int ply){
-    if(score >= MATE - 1000) return score + ply;
-    if(score <= -MATE + 1000) return score - ply;
-    return score;
-}
-
-static int scoreFromTT(int score, int ply){
-    if(score >= MATE - 1000) return score - ply;
-    if(score <= -MATE + 1000) return score + ply;
-    return score;
-}
+// Mate-score TT normalization (scoreToTT/scoreFromTT) lives in transpositionTable.cpp
+// and is declared in transpositionTable.h - shared by both the single-threaded and
+// Lazy SMP search paths.
 
 // Classic phase weighting (rook=2, bishop=1, queen=4, knight=1 per side, 24 total
 // at full material) - used only to pick the midgame/endgame half of the king PST.

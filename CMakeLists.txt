@@ -18,6 +18,7 @@ set(ENGINE_SRC
     Engine/src/moveEvaluation.cpp
     Engine/src/perft.cpp
     Engine/src/transpositionTable.cpp
+    Engine/src/lazySMP.cpp
 )
 
 set(UI_SRC

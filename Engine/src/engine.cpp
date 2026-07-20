@@ -1,4 +1,5 @@
 #include "engine.h"
+#include "lazySMP.h"
 
 void Engine::legalMovesForSquare(const BitBoard& B, const Square square, MoveList& moves_list){
     MoveList candidates;
@@ -14,7 +15,7 @@ void Engine::legalMovesForSquare(const BitBoard& B, const Square square, MoveLis
 }
 
 uint16_t Engine::getBestMove(BitBoard& B) {
-    return best_move(B, tt, 6);
+    return best_move_smp(B, tt, 6);
 }
 
 GAME_STATUS Engine::checkGameStatus(BitBoard& board) const{

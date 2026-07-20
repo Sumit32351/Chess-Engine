@@ -64,3 +64,7 @@ public:
     void clear();
 
 };
+
+int scoreToTT(int score, int ply);
+
+int scoreFromTT(int score, int ply);
