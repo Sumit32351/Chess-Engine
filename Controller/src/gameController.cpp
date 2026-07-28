@@ -21,9 +21,10 @@ void gameController::run(){
             uint16_t move = E.getBestMove(B);
             B.MakeMove(move);
             U.draw(B, fromSquare , validMoves, awaitingPromotion, promotionSquare, static_cast<Color>(B.turn));
+            B.push_move(move);
             updateGameStatus();
 
-            B.push_move(move);
+            
             print_previous_move();
 
         }else{

@@ -19,7 +19,7 @@ uint16_t Engine::getBestMove(BitBoard& B) {
 }
 
 GAME_STATUS Engine::checkGameStatus(BitBoard& board) const{
-    if(board.halfmove >= 100) return DRAW;
+    if(board.halfmove >= 100 || board.is_threefold_repitition()) return DRAW;
 
     MoveList moves;
     GenerateMoves(board, moves);

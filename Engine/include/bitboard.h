@@ -41,6 +41,7 @@ private:
     PastBoardState state_stack[1024];
     uint16_t stack_ptr = 0;
     std::stack<uint16_t> move_history;
+    std::vector<uint64_t> state_history;
 
 public:
     uint64_t bitboards[2][6];
@@ -79,6 +80,8 @@ public:
     uint16_t get_previous_move();
 
     void push_move(uint16_t move);
+
+    bool is_threefold_repitition() const;
 };
 
 

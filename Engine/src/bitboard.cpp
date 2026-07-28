@@ -187,6 +187,7 @@ void BitBoard::load_fen(std::string_view fen) {
 
 void BitBoard::init(){
     load_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+    state_history.push_back(zobrist_key);
 }
 
 bool BitBoard::is_square_attacked(Square square, bool color) const {
@@ -216,7 +217,7 @@ bool BitBoard::MakeMove(uint16_t move){
     stack_ptr++;
     halfmove++;
 
-    // XOR out the old castling rights / en-passant square, they may change below
+    // XOR out the old castling rights/en-passant square as they may change below
     zobrist_key ^= CASTLING_RIGHT_KEY[castling_rights];
     if(en_passant_square != NO_SQUARE)
         zobrist_key ^= EN_PASSANT_KEY[en_passant_square%8];
@@ -505,5 +506,25 @@ uint16_t BitBoard::get_previous_move(){
 }
 
 void BitBoard::push_move(uint16_t move){
-    return move_history.push(move);
+    move_history.push(move);
+    state_history.push_back(zobrist_key);
+}
+
+bool BitBoard::is_threefold_repitition() const{
+    
+    size_t N = state_history.size();
+    if(N < 2) 
+        return false;
+
+    int cnt = 1;
+
+    for(int i=0; i<N-1; ++i){
+        if(state_history[i] == state_history.back())
+            cnt++;
+    }
+
+    if(cnt > 2)
+        return true;
+    
+    return false;
 }
