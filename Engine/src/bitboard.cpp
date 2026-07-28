@@ -511,9 +511,9 @@ void BitBoard::push_move(uint16_t move){
 }
 
 bool BitBoard::is_threefold_repitition() const{
-    
+
     size_t N = state_history.size();
-    if(N < 2) 
+    if(N < 2)
         return false;
 
     int cnt = 1;
@@ -525,6 +525,40 @@ bool BitBoard::is_threefold_repitition() const{
 
     if(cnt > 2)
         return true;
-    
+
+    return false;
+}
+
+bool BitBoard::is_insufficient_material() const{
+
+    // A pawn, rook, or queen on either side can always force a check-mate.
+    if(bitboards[WHITE][PAWN] || bitboards[BLACK][PAWN] || bitboards[WHITE][ROOK] || bitboards[BLACK][ROOK] ||
+       bitboards[WHITE][QUEEN] || bitboards[BLACK][QUEEN])
+        return false;
+
+    int whiteBishops = __builtin_popcountll(bitboards[WHITE][BISHOP]);
+    int blackBishops = __builtin_popcountll(bitboards[BLACK][BISHOP]);
+    int whiteKnights = __builtin_popcountll(bitboards[WHITE][KNIGHT]);
+    int blackKnights = __builtin_popcountll(bitboards[BLACK][KNIGHT]);
+
+    int whiteMinors = whiteBishops + whiteKnights;
+    int blackMinors = blackBishops + blackKnights;
+
+    // King vs king
+    if(whiteMinors == 0 && blackMinors == 0)
+        return true;
+
+    // King + lone minor vs king
+    if((whiteMinors == 1 && blackMinors == 0) || (whiteMinors == 0 && blackMinors == 1))
+        return true;
+
+    // King + bishop vs king + bishop, bishops on the same color sqaure
+    if(whiteBishops == 1 && blackBishops == 1 && whiteKnights == 0 && blackKnights == 0){
+        int whiteSquare = __builtin_ctzll(bitboards[WHITE][BISHOP]);
+        int blackSquare = __builtin_ctzll(bitboards[BLACK][BISHOP]);
+        bool sameSquareColor = ((whiteSquare/8 + whiteSquare%8) & 1) == ((blackSquare/8 + blackSquare%8) & 1);
+        return sameSquareColor;
+    }
+
     return false;
 }

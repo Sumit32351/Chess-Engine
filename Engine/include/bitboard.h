@@ -82,6 +82,8 @@ public:
     void push_move(uint16_t move);
 
     bool is_threefold_repitition() const;
+
+    bool is_insufficient_material() const;
 };
 
 
