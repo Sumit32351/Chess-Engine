@@ -2,11 +2,13 @@
 #include <string>
 #include <sstream>
 #include <vector>
+#include <thread>
 
 #include <gameController.h>
 #include <lookup.h>
 
-int main(){
+void activateController(){
+   
     // Fills the magic-bitboard attack tables. Nothing may generate moves before this.
     LOOKUP::init();
 
@@ -49,7 +51,8 @@ int main(){
                 std::string token;
                 iss >> token;
             }
-            else{
+            else
+            {
                 // A FEN is six space-separated fields, accumulate until the "moves" keyword or end of line.
 
                 std::string field;
@@ -143,11 +146,19 @@ int main(){
         else if(cmd == "stop")
         {
             //add the function to immediately stop search and return the currently best move
+            stop.store(true, std::memory_order_relaxed);
+            
         }
         else if(cmd == "quit")
         {
+
             break;
         }
     }
+    
 
+};
+
+int main(){
+    activateController();
 }
