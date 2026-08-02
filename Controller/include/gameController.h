@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <thread>
 
 
 #include "bitboard.h"
@@ -34,6 +35,8 @@ private:
 
     const Color bot;
 
+    std::thread searchThread; // owns the background search go() spawns; joined in ~gameController and before each new go()
+
     // selected piece related data
     Square fromSquare = NO_SQUARE;
 
@@ -62,6 +65,8 @@ public:
     // UCI mode: no fix engine colour, the engine always plays whichever
     // side is to move in the position the GUI sent.
     gameController() : gameController(NO_COLOR) {}
+
+    ~gameController();
 
 #ifdef BUILD_GUI
     void run();

@@ -250,8 +250,7 @@ void workerLoop(SearchThread& t, SharedState& shared, TimePoint deadline){
 uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, size_t maxTimeMs, size_t maxDepth, size_t numThreads){
 
     auto start = Clock::now();
-    SharedState shared(tt, maxDepth, stop); // binds shared.stop to the global, not a throwaway local
-    shared.stop.store(false, std::memory_order_relaxed);
+    SharedState shared(tt, maxDepth, stop); // binds shared.stop to the global, caller resets it before spawning
 
     TimePoint deadline = start + std::chrono::milliseconds(maxTimeMs);
 

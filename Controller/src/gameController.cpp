@@ -184,6 +184,15 @@ void gameController::resolvePromotionSelection(){
 
 #endif // BUILD_GUI
 
+
+gameController::~gameController(){
+    stop.store(true, std::memory_order_relaxed); // stop for quit() reason
+    
+    if(searchThread.joinable())
+        searchThread.join();
+
+}
+
 void gameController::updateGameStatus(){
     status = E.checkGameStatus(B);
 }
@@ -350,10 +359,15 @@ void gameController::go(const GoLimits& limits){
 
     else
         maxTimeMs = DEFAULT_MOVETIME_MS;
-    
 
-    uint16_t best = E.getBestMove(B, maxTimeMs, maxDepth);
+    if(searchThread.joinable())
+        searchThread.join(); // clear out the previous (already-finished) search
 
-    std::cout << "bestmove " << moveToUci(best) << std::endl;
+    stop.store(false, std::memory_order_relaxed); // reset at main thread
+
+    searchThread = std::thread([this, maxTimeMs, maxDepth]{
+        uint16_t best = E.getBestMove(B, maxTimeMs, maxDepth);
+        std::cout << "bestmove " << moveToUci(best) << std::endl;
+    });
 
 }

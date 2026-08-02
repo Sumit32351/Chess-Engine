@@ -145,14 +145,16 @@ void activateController(){
         }
         else if(cmd == "stop")
         {
-            //add the function to immediately stop search and return the currently best move
+
             stop.store(true, std::memory_order_relaxed);
-            
+
         }
+
         else if(cmd == "quit")
         {
 
             break;
+            
         }
     }
     
