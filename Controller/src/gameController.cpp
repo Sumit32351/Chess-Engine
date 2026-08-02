@@ -1,5 +1,6 @@
 #include "gameController.h"
 #include <iostream>
+#include <algorithm>
 
 void gameController::run(){
 
@@ -22,6 +23,7 @@ void gameController::run(){
             B.MakeMove(move);
             U.draw(B, fromSquare , validMoves, awaitingPromotion, promotionSquare, static_cast<Color>(B.turn));
             B.push_move(move);
+            refreshAllValidMoves();
             updateGameStatus();
 
             
@@ -49,8 +51,9 @@ void gameController::run(){
             // std::cout<<"User made an action\n";
 
             U.draw(B, fromSquare, validMoves, awaitingPromotion, promotionSquare, static_cast<Color>(B.turn));
+            refreshAllValidMoves();
             updateGameStatus();
-            
+
         }
     }
 }
@@ -180,6 +183,11 @@ void gameController::updateGameStatus(){
     status = E.checkGameStatus(B);
 }
 
+void gameController::refreshAllValidMoves(){
+    allValidMoves.clear();
+    E.allLegalMoves(B, allValidMoves);
+}
+
 void gameController::print_previous_move(){
 
     uint16_t move = B.get_previous_move();
@@ -189,4 +197,158 @@ void gameController::print_previous_move(){
     std::cout<< static_cast<char>('A' + from/8)<< (from%8 + 1)<< " -> ";
     std::cout << static_cast<char>('A' + to/8) << (to%8 + 1) << std::endl;
 
+}
+
+
+
+// Milliseconds held back from every movetime so thatit covers pipe latency and the thread join.
+static const long long MOVE_OVERHEAD_MS = 30;
+
+// Used when `go` carries no limit we understand at all.
+static const size_t DEFAULT_MOVETIME_MS = 3000;
+
+
+void gameController::uci(){
+
+    B.init();
+
+    std::cout << "id name SMW 1.0"<< std::endl;
+    std::cout << "id author SMW fan"<< std::endl;
+    std::cout << "uciok"<< std::endl;
+
+    return;
+}
+
+
+void gameController::isReady(){
+
+    std::cout << "readyok" << std::endl;
+
+    return;
+}
+
+
+void gameController::reset(){
+    B.init();
+    status = RUNNING;
+
+    fromSquare = NO_SQUARE;
+    validMoves.clear();
+
+    awaitingPromotion = false;
+    promotionSquare = NO_SQUARE;
+    promotionMoves.clear();
+
+    refreshAllValidMoves();
+
+}
+
+
+void gameController::move(const std::vector<std::string>& moves_made, const std::string& fen){
+
+    if(fen)
+        B.load_fen(fen);
+    else
+        B.init();
+
+    // Each move has to be resolved against the position as it stands *after* the
+    // previous one, so allValidMoves is refreshed every step rather than once.
+    for(const std::string& played : moves_made){
+        refreshAllValidMoves();
+
+        uint16_t m = parseMove(played);
+
+        if(m == 0){
+            std::cerr << "unrecognised move in position command: " << played << std::endl;
+            break; // An unrecognised move means the rest of the list is meaningless too -
+        }
+
+        B.MakeMove(m);
+        B.push_move(m);
+    }
+
+    refreshAllValidMoves();
+}
+
+
+uint16_t gameController::parseMove(const std::string& move){
+
+    for(int i = 0; i < allValidMoves.size(); ++i){
+        if(moveToUci(allValidMoves[i]) == move)
+            return allValidMoves[i];
+    }
+
+    return 0;
+}
+
+
+std::string gameController::moveToUci(uint16_t move){
+    if(move == 0)
+        return "0000";
+
+    uint8_t from = (move & from_mask) >> 10, to = (move & to_mask) >> 4;
+
+    std::string uci;
+    uci += static_cast<char>('a' + (from & 7));
+    uci += static_cast<char>('1' + (from >> 3));
+    uci += static_cast<char>('a' + (to & 7));
+    uci += static_cast<char>('1' + (to >> 3));
+
+    switch(move & flag_mask){
+
+        case PROMOTE_TO_QUEEN: 
+
+        case CAPTURE_PROMOTE_TO_QUEEN:  
+            uci += 'q'; break;
+
+        case PROMOTE_TO_ROOK:   
+
+        case CAPTURE_PROMOTE_TO_ROOK:   
+            uci += 'r'; break;
+
+        case PROMOTE_TO_BISHOP: 
+        
+        case CAPTURE_PROMOTE_TO_BISHOP: 
+            uci += 'b'; break;
+
+        case PROMOTE_TO_KNIGHT: 
+        
+        case CAPTURE_PROMOTE_TO_KNIGHT: 
+            uci += 'n'; break;
+
+        default: 
+            break;
+    }
+
+    return uci;
+}
+
+
+void gameController::go(const GoLimits& limits){
+
+    // Nothing to search 
+    if(allValidMoves.size() == 0){
+        std::cout << "bestmove 0000" << std::endl;
+        return;
+    }
+
+
+    size_t maxDepth = (limits.depth > 0) ? static_cast<size_t>(limits.depth) : MAX_PLY;
+
+    size_t maxTimeMs;
+    if(limits.movetime > 0)
+        maxTimeMs = static_cast<size_t>(std::max(1LL, limits.movetime - MOVE_OVERHEAD_MS));
+
+    else if(limits.depth > 0)
+
+        maxTimeMs = NO_TIME_LIMIT;
+
+    else
+        maxTimeMs = DEFAULT_MOVETIME_MS;
+    
+
+    uint16_t best = E.getBestMove(B, maxTimeMs, maxDepth);
+
+    std::cout << "bestmove " << moveToUci(best) << std::endl;
+    
 }

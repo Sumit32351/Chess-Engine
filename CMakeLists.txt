@@ -63,4 +63,23 @@ target_link_libraries(ChessEngine
     "-framework OpenGL"
 )
 
+# The UCI front-end: same engine and controller, stdin/stdout instead of a window.
+add_executable(ChessEngineUCI
+    uci/main.cpp
+    ${ENGINE_SRC}
+    ${CONTROLLER_SRC}
+    ${UI_SRC}
+)
+
+target_include_directories(ChessEngineUCI PRIVATE
+    ${PROJECT_SOURCE_DIR}/Engine/include
+    ${PROJECT_SOURCE_DIR}/UI/include
+    ${PROJECT_SOURCE_DIR}/Controller/include
+)
+
+target_link_libraries(ChessEngineUCI
+    glfw
+    "-framework OpenGL"
+)
+
 file(COPY assets DESTINATION ${CMAKE_BINARY_DIR})

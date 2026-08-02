@@ -1,7 +1,18 @@
+#include <iostream>
+#include <string>
+#include <vector>
+
+
 #include "bitboard.h"
 #include "engine.h"
 #include "userInterface.h"
-#include <iostream>
+
+// options for go command
+struct GoLimits{
+    long long movetime = -1;   //time limit
+    int depth = -1;   //plies of nominal search(without quiescence)
+};
+
 
 class gameController{
 private:
@@ -16,8 +27,11 @@ private:
 
     // selected piece related data
     Square fromSquare = NO_SQUARE;
+
+
+    MoveList allValidMoves; //every legal move for the side to move in the current position, once per ply
     MoveList validMoves; // an array showing possible valid moves by the selected piece
-                         //  (can  be empty if no validmoves / no piece selected)
+
 
     // pending promotion-piece selection
     bool awaitingPromotion = false;
@@ -31,7 +45,12 @@ private:
 public:
     gameController(Color botColour) : bot(botColour){
         B.init();
+        refreshAllValidMoves();
     }
+
+    // UCI mode: no fix engine colour, the engine always plays whichever
+    // side is to move in the position the GUI sent.
+    gameController() : gameController(NO_COLOR) {}
 
     void run();
 
@@ -45,5 +64,30 @@ public:
 
     void updateGameStatus();
 
+    // regenerates allValidMoves for the current position (call after every move)
+    void refreshAllValidMoves();
+
+    const MoveList& getAllValidMoves() const { return allValidMoves; }
+
     
+    //     UCI API  //
+    // currenlty only essential commands
+    
+    void uci();
+
+    void isReady();
+
+    void reset();
+
+    void move(const std::vector<std::string>& moves_made, const std::string& fen);
+
+    // uci long algebric move -> uin16_t move
+    uint16_t parseMove(const std::string& move);
+
+    // searches under the given limits, prints one `bestmove` line
+    void go(const GoLimits& limits);
+
+    // packed move -> UCI long algebraic
+    static std::string moveToUci(uint16_t move);
+
 };
