@@ -74,6 +74,12 @@ void BitBoard::load_fen(std::string_view fen) {
     stack_ptr = 0;
     zobrist_key = 0ULL;
 
+    // The game history belongs to the position being loaded, not the previous one.
+    // UCI replays `position ... moves` from the root before every `go`, so without
+    // this the repetition history grows without bound and reports false draws.
+    move_history = std::stack<uint16_t>{};
+    state_history.clear();
+
     // --- NEW: Wipe the Mailbox arrays ---
     for (int i = 0; i < 64; ++i) {
         board[i] = NONE;
@@ -173,6 +179,9 @@ void BitBoard::load_fen(std::string_view fen) {
         zobrist_key ^= EN_PASSANT_KEY[en_passant_square%8];
     if(turn == BLACK)
         zobrist_key ^= SIDE_KEY;
+
+    // The loaded position is the first entry of the new repetition history.
+    state_history.push_back(zobrist_key);
 }
 
 
@@ -187,7 +196,6 @@ void BitBoard::load_fen(std::string_view fen) {
 
 void BitBoard::init(){
     load_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
-    state_history.push_back(zobrist_key);
 }
 
 bool BitBoard::is_square_attacked(Square square, bool color) const {
