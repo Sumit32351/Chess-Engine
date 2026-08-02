@@ -5,7 +5,12 @@
 
 #include "bitboard.h"
 #include "engine.h"
+
+// The GUI and UCI front-ends are mutually exclusive: BUILD_GUI is defined only
+// by the gui build (see BUILD_MODE in CMakeLists.txt).
+#ifdef BUILD_GUI
 #include "userInterface.h"
+#endif
 
 // options for go command
 struct GoLimits{
@@ -19,7 +24,11 @@ private:
 
     // Centralized board manager
     BitBoard B;
+
+#ifdef BUILD_GUI
     UserInterface U;
+#endif
+
     Engine E;
     GAME_STATUS status = RUNNING;
 
@@ -38,7 +47,9 @@ private:
     Square promotionSquare = NO_SQUARE;   // destination square of the pending promotion
     MoveList promotionMoves;              // the candidate flagged moves for that destination
 
+#ifdef BUILD_GUI
     PieceType promotionChoiceForClick(Square clicked) const;
+#endif
 
     void print_previous_move();
     
@@ -52,6 +63,7 @@ public:
     // side is to move in the position the GUI sent.
     gameController() : gameController(NO_COLOR) {}
 
+#ifdef BUILD_GUI
     void run();
 
     bool userActionIsValid();
@@ -61,6 +73,7 @@ public:
 
     // resolves the second click of a promotion (piece choice or cancel)
     void resolvePromotionSelection();
+#endif
 
     void updateGameStatus();
 

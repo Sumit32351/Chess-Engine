@@ -2,6 +2,9 @@
 #include <iostream>
 #include <algorithm>
 
+// Click-driven front-end. Compiled only into the gui build
+#ifdef BUILD_GUI
+
 void gameController::run(){
 
     U.draw(B, fromSquare, validMoves, awaitingPromotion, promotionSquare, static_cast<Color>(B.turn));
@@ -179,6 +182,8 @@ void gameController::resolvePromotionSelection(){
     promotionMoves.clear();
 }
 
+#endif // BUILD_GUI
+
 void gameController::updateGameStatus(){
     status = E.checkGameStatus(B);
 }
@@ -246,7 +251,7 @@ void gameController::reset(){
 
 void gameController::move(const std::vector<std::string>& moves_made, const std::string& fen){
 
-    if(fen)
+    if(!fen.empty())
         B.load_fen(fen);
     else
         B.init();
@@ -350,5 +355,5 @@ void gameController::go(const GoLimits& limits){
     uint16_t best = E.getBestMove(B, maxTimeMs, maxDepth);
 
     std::cout << "bestmove " << moveToUci(best) << std::endl;
-    
+
 }
