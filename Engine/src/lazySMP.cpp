@@ -36,10 +36,18 @@ struct MvvLvaLess {
     }
 };
 
-int quiescenceSMP(BitBoard& board, int alpha, int beta, SharedState& shared, uint64_t& nodes){
-    ++nodes;
+int quiescenceSMP(BitBoard& board, int alpha, int beta, SharedState& shared, TimePoint deadline, uint64_t& nodes ){
+
+    if(shared.stop.load(std::memory_order_relaxed))
+        return 0;
+
+    if((++nodes & 4095) == 0 && Clock::now() >= deadline){
+        shared.stop.store(true, std::memory_order_relaxed);
+        return 0;
+    }
 
     int stand_pat = evaluate(board);
+
     if(stand_pat >= beta)
         return beta;
     if(stand_pat > alpha)
@@ -53,8 +61,13 @@ int quiescenceSMP(BitBoard& board, int alpha, int beta, SharedState& shared, uin
         if(!board.MakeMove(move))
             continue;
 
-        int score = -quiescenceSMP(board, -beta, -alpha, shared, nodes);
+        int score = -quiescenceSMP(board, -beta, -alpha, shared, deadline, nodes);
         board.UnMakeMove(move);
+
+        // Abandoned subtree - score is meaningless, so stop trying the remaining
+        // captures instead of folding it into alpha and walking the whole list.
+        if(shared.stop.load(std::memory_order_relaxed))
+            return 0;
 
         if(score >= beta)
             return beta;
@@ -66,7 +79,7 @@ int quiescenceSMP(BitBoard& board, int alpha, int beta, SharedState& shared, uin
 }
 
 //negamax with SMP
-int negamaxSMP(BitBoard& board, int depth, int alpha, int beta, int ply, SharedState& shared, TimePoint deadline, uint64_t& nodes){
+int negamaxSMP(BitBoard& board, int depth, int alpha, int beta, size_t ply, SharedState& shared, TimePoint deadline, uint64_t& nodes){
     if(shared.stop.load(std::memory_order_relaxed))
         return 0;
 
@@ -75,9 +88,12 @@ int negamaxSMP(BitBoard& board, int depth, int alpha, int beta, int ply, SharedS
     // only the shared stop flag is touched, and only on timeout.
 
     if((++nodes & 4095) == 0 && Clock::now() >= deadline){
+
         shared.stop.store(true, std::memory_order_relaxed);
         return 0;
+
     }
+
 
     int alphaOrig = alpha;
     uint16_t ttMove = 0;
@@ -104,7 +120,7 @@ int negamaxSMP(BitBoard& board, int depth, int alpha, int beta, int ply, SharedS
     }
 
     if(depth == 0)
-        return quiescenceSMP(board, alpha, beta, shared, nodes);
+        return quiescenceSMP(board, alpha, beta, shared, deadline, nodes);
 
     MoveList list;
     GenerateMoves(board, list);
@@ -142,6 +158,7 @@ int negamaxSMP(BitBoard& board, int depth, int alpha, int beta, int ply, SharedS
             best = score;
             bestMoveHere = list[i];
         }
+        
         alpha = std::max(alpha, best);
         if(alpha >= beta)
             break;
@@ -165,24 +182,29 @@ int negamaxSMP(BitBoard& board, int depth, int alpha, int beta, int ply, SharedS
 }
 
 //One worker's iterative-deepening loop over its private board copy
-void workerLoop(SearchThread& t, SharedState& shared, int minDepth, TimePoint deadline){
+void workerLoop(SearchThread& t, SharedState& shared, TimePoint deadline){
 
     MoveList list;
     GenerateMoves(t.board, list);
     std::sort(list.begin(), list.end(), MvvLvaLess{t.board});
 
-    if(list.size() > 0)
-        t.bestMove = list[0];
+    // Fallback if the search is stopped before depth 1 completes. GenerateMoves is
+    // only pseudo-legal, so it has to be verified - reporting an illegal bestmove
+    // forfeits the game outright.
+    for(int i = 0; i < list.size(); ++i){
+        if(t.board.MakeMove(list[i])){
+            t.board.UnMakeMove(list[i]);
+            t.bestMove = list[i];
+            break;
+        }
+    }
 
-    for(int depth = 1; depth <= shared.maxDepth; ++depth){
+    for(size_t depth = 1; depth <= shared.maxDepth; ++depth){
         if(shared.stop.load(std::memory_order_relaxed))
             break;
 
-        bool timeLimited = depth > minDepth;
-        if(timeLimited && Clock::now() >= deadline)
+        if(Clock::now() >= deadline)
             break;
-
-        TimePoint effectiveDeadline = timeLimited ? deadline : TimePoint::max();
 
         int alpha = -INF;
         int beta  = INF;
@@ -193,7 +215,7 @@ void workerLoop(SearchThread& t, SharedState& shared, int minDepth, TimePoint de
             if(!t.board.MakeMove(list[i]))
                 continue;
 
-            int score = -negamaxSMP(t.board, depth - 1, -beta, -alpha, 1, shared, effectiveDeadline, t.nodes);
+            int score = -negamaxSMP(t.board, static_cast<int>(depth) - 1, -beta, -alpha, 1, shared, deadline, t.nodes);
             t.board.UnMakeMove(list[i]);
 
             if(shared.stop.load(std::memory_order_relaxed))
@@ -214,7 +236,7 @@ void workerLoop(SearchThread& t, SharedState& shared, int minDepth, TimePoint de
         if(bestIndex >= 0){
             t.bestMove = list[bestIndex];
             t.bestScore = bestScore;
-            t.completedDepth = depth;
+            t.completedDepth = static_cast<int>(depth);
             // Search the best move first next iteration - drives deeper pruning.
             std::swap(list[0], list[bestIndex]);
         }
@@ -223,10 +245,10 @@ void workerLoop(SearchThread& t, SharedState& shared, int minDepth, TimePoint de
 
 } // namespace
 
-uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, int minDepth, int maxTimeMs, int numThreads){
+uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, size_t maxTimeMs, size_t maxDepth, size_t numThreads){
 
     auto start = Clock::now();
-    SharedState shared(tt);
+    SharedState shared(tt, maxDepth);
     shared.stop.store(false, std::memory_order_relaxed);
 
     TimePoint deadline = start + std::chrono::milliseconds(maxTimeMs);
@@ -236,6 +258,7 @@ uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, int minDepth, int ma
 
     std::vector<std::unique_ptr<SearchThread>> pool;
     pool.reserve(workers);
+
     for(unsigned i = 0; i < workers; ++i){
         auto w = std::make_unique<SearchThread>();
         w->id = static_cast<uint8_t>(i);
@@ -245,8 +268,8 @@ uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, int minDepth, int ma
 
     for(unsigned i = 0; i < workers; ++i){
         SearchThread* wp = pool[i].get();
-        wp->native_thread = std::thread([wp, &shared, minDepth, deadline](){
-            workerLoop(*wp, shared, minDepth, deadline);
+        wp->native_thread = std::thread([wp, &shared, deadline](){
+            workerLoop(*wp, shared, deadline);
         });
     }
 
@@ -269,15 +292,17 @@ uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, int minDepth, int ma
     long long time_ms = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
     uint64_t nps = time_ms > 0 ? totalNodes * 1000 / time_ms : totalNodes;
 
-    std::cout<< "__________________________________" <<std::endl;
-    std::cout<< "| Lazy SMP        |" << std::endl;
-    std::cout<< "| Threads         |   " << workers <<std::endl;
-    std::cout<< "| Depth Reached   |   " << winner->completedDepth <<std::endl;
-    std::cout<< "| Best Score      |   " << winner->bestScore << std::endl;
-    std::cout<< "| Time Taken      |   " << time_ms << std::endl;
-    std::cout<< "| Total Nodes     |   " << totalNodes << std::endl;
-    std::cout<< "| NPS             |   " << nps << std::endl;
-    std::cout<< "___________________________________" <<std::endl;
+    // stderr, not stdout: under UCI stdout carries the protocol and anything else
+    // written there is parsed as a (bogus) command by the GUI.
+    std::cerr<< "__________________________________" <<std::endl;
+    std::cerr<< "| Lazy SMP        |" << std::endl;
+    std::cerr<< "| Threads         |   " << workers <<std::endl;
+    std::cerr<< "| Depth Reached   |   " << winner->completedDepth <<std::endl;
+    std::cerr<< "| Best Score      |   " << winner->bestScore << std::endl;
+    std::cerr<< "| Time Taken      |   " << time_ms << std::endl;
+    std::cerr<< "| Total Nodes     |   " << totalNodes << std::endl;
+    std::cerr<< "| NPS             |   " << nps << std::endl;
+    std::cerr<< "___________________________________" <<std::endl;
 
     return winner->bestMove;
 }

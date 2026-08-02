@@ -14,11 +14,24 @@ void Engine::legalMovesForSquare(const BitBoard& B, const Square square, MoveLis
     }
 }
 
-uint16_t Engine::getBestMove(BitBoard& B) {
-    return best_move_smp(B, tt, 6);
+void Engine::allLegalMoves(const BitBoard& B, MoveList& moves_list){
+    MoveList candidates;
+    GenerateMoves(B, candidates);
+
+    BitBoard copy = B;
+    for(int i = 0; i < candidates.size(); ++i){
+        if(copy.MakeMove(candidates[i])){
+            copy.UnMakeMove(candidates[i]);
+            moves_list.push_back(candidates[i]);
+        }
+    }
 }
 
-GAME_STATUS Engine::checkGameStatus(BitBoard& board) const{
+uint16_t Engine::getBestMove(BitBoard& B, size_t maxTimeMs, size_t maxDepth) {
+    return best_move_smp(B, tt, maxTimeMs, maxDepth);
+}
+
+GAME_STATUS Engine::checkGameStatus(BitBoard& board) const {
     if(board.halfmove >= 100 || board.is_threefold_repitition() || board.is_insufficient_material()) return DRAW;
 
     MoveList moves;

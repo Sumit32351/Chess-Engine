@@ -26,15 +26,24 @@ struct SearchThread {
 // atomic on the per-node path. Lock-free correctness comes from
 // TranspositionTable's XOR'd key/data scheme, not from any mutex here.
 struct SharedState {
+    
     TranspositionTable& tt;
-    std::atomic<bool>   stop{false};
-    int                 maxDepth{MAX_PLY};
+    std::atomic<bool> stop{false};
+    size_t maxDepth;
 
-    explicit SharedState(TranspositionTable& t) : tt(t) {}
+    explicit SharedState(TranspositionTable& t, size_t depth) : tt(t) , maxDepth(depth) {}
+
 };
 
+
+// Stand-in for "no time limit" (UCI `go depth n` / `go nodes n`). Large enough to
+// never be reached, small enough that start + this can't overflow a time_point.
+constexpr size_t NO_TIME_LIMIT = 1000ULL * 60 * 60 * 24;   // one day in ms
+
 // Parallel (Lazy SMP) search entry point. numThreads = 0 -> hardware_concurrency().
-// Mirrors best_move()'s contract: searches at least minDepth, then keeps going until
-// maxTimeMs elapses, and returns the best move found.
+// Both limits are live at once and whichever is hit first ends the search: it
+// deepens until maxDepth is completed or maxTimeMs elapses. Every iteration is
+// time-limited, so the deadline is honoured even at depth 1 - a partially
+// searched iteration is discarded and the last completed one is returned.
 uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt,
-                       int minDepth = 4, int maxTimeMs = 5000, int numThreads = 0);
+    size_t maxTimeMs = 5000, size_t maxDepth = MAX_PLY, size_t numThreads = 0);

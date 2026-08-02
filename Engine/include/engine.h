@@ -3,6 +3,7 @@
 #include "moveGenerator.h"
 #include "moveEvaluation.h"
 #include "transpositionTable.h"
+#include "lazySMP.h"
 
 enum GAME_STATUS {RUNNING, MATE, DRAW};
 
@@ -16,9 +17,13 @@ public:
     // given a board state, square, move list ; ## ADD ## the legalmoves to this list
     void legalMovesForSquare(const BitBoard& B, const Square square, MoveList& moves_list);
 
+    // given a board state ; ## ADD ## every legal move for the side to move to this list
+    void allLegalMoves(const BitBoard& B, MoveList& moves_list);
+
     // called for best move cant be const as engine makes changes to board state
-    //to determine best move
-    uint16_t getBestMove(BitBoard& B);
+    //to determine best move. Both limits apply at once - the search stops at
+    //whichever of maxTimeMs / maxDepth is reached first.
+    uint16_t getBestMove(BitBoard& B, size_t maxTimeMs = 5000, size_t maxDepth = MAX_PLY);
 
     //yet to implement
     GAME_STATUS checkGameStatus(BitBoard& board) const;
