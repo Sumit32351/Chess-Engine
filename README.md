@@ -3,6 +3,40 @@
 A bitboard-based chess engine with two mutually exclusive front-ends: an
 OpenGL/GLFW GUI and a UCI (Universal Chess Interface) stdin/stdout front-end.
 
+## Features
+
+**Engine core**
+- Bitboard board representation with magic-bitboard sliding-piece move generation, plus a
+  mailbox array kept in sync for O(1) piece lookups
+- Zero-allocation move generation and search (`MoveList`, fixed-size `state_stack`) — no heap
+  traffic on the hot path
+- Make/unmake move with legality filtering via a king-safety check
+- Zobrist hashing, including side to move, en passant square, and castling rights
+
+**Search & evaluation**
+- Alpha-beta search with iterative deepening, quiescence search, and MVV-LVA + TT-move-first
+  move ordering
+- Lock-free transposition table (XOR'd key/data scheme, depth-preferred replacement,
+  mate-score normalization)
+- Lazy SMP: parallel search across all available CPU cores, with thread-local node counters to
+  avoid cache contention
+- Draw detection: threefold repetition, insufficient material, and the fifty-move rule
+- Per-search diagnostics: depth reached, node count, nps, effective branching factor, TT hit
+  rate, first-move-cutoff rate
+
+**UCI protocol** (`uci` build mode)
+- `uci`, `isready`, `ucinewgame`, `position` (startpos/FEN + move list), `go`
+  (`movetime`/`depth`), `stop`, `quit`
+- Search runs on a background thread, so the engine stays responsive to `stop`/`isready` while
+  thinking
+- See `notes/uci_reference.md` for the full protocol and `plans/next_step.md` for what's still
+  missing (`setoption`, `info` output, clock-based time management)
+
+**GUI** (`gui` build mode)
+- OpenGL/GLFW board rendering with piece sprites
+- Click-to-move input, legal-move highlighting, and a promotion-piece picker
+- Play against the built-in engine or another human on the same board
+
 ## Directory structure
 
 ```
@@ -56,12 +90,26 @@ cmake ..
 make
 ```
 
+Or, without `cd`-ing into `build/`:
+
+```sh
+cmake -B build
+cmake --build build
+```
+
 ### UCI — produces `build/ChessEngineUCI`
 
 ```sh
 mkdir -p build && cd build
 cmake .. -DBUILD_MODE=uci
 make
+```
+
+Or, without `cd`-ing into `build/`:
+
+```sh
+cmake -B build -DBUILD_MODE=uci
+cmake --build build
 ```
 
 ## Running
