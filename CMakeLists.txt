@@ -27,11 +27,12 @@ set(ENGINE_SRC
     Engine/src/lookup.cpp
     Engine/src/moveGenerator.cpp
     Engine/src/utils.cpp
-    Engine/src/engine.cpp 
+    Engine/src/engine.cpp
     Engine/src/moveEvaluation.cpp
     Engine/src/perft.cpp
     Engine/src/transpositionTable.cpp
     Engine/src/lazySMP.cpp
+    Engine/src/movelist.cpp
 )
 
 set(UI_SRC

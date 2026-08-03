@@ -1,6 +1,8 @@
-#include "utils.h"
-#include "bitboard.h"
 #include <random>
+#include <vector>
+
+#include <utils.h>
+#include <bitboard.h>
 
 /*
     Randdom number generator
@@ -95,14 +97,3 @@ uint64_t generate_groundtruth_bishop_attack_mask(uint64_t occupancy_mask, uint64
 
     return attack_mask; 
 }
-
-// uint64_t groundtruth_rook_attack_mask(uint64_t occupancy_mask, uint64_t rook){
-//     uint64_t attack_mask = 0;
-//     int x = rook%8, y = rook>>3;
-
-//     for(int i = x+1; x <8; ++x){
-//         attack_mask |= (1ULL<<(y<<3) + i);
-
-//         if(occupancy_mask)
-//     }
-// }

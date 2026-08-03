@@ -1,6 +1,7 @@
 #include <iostream>
-#include "perft.h"
-#include "moveGenerator.h"
+#include <perft.h>
+#include <moveGenerator.h>
+#include <movelist.h>
 
 
 uint64_t perft(int depth, BitBoard& board) {
@@ -40,7 +41,7 @@ void perft_divide(int depth, BitBoard& board) {
 
     std::cout << "Perft Divide Depth " << depth << "\n";
 
-    // --- DEBUG: Save the exact state of the board before the loop ---
+    // DEBUG: Save the exact state of the board before the loop
     uint64_t orig_pieces_white = board.PIECES[1];
     uint64_t orig_pieces_black = board.PIECES[0];
     uint8_t orig_castling = board.castling_rights;
@@ -53,7 +54,7 @@ void perft_divide(int depth, BitBoard& board) {
         uint64_t branch_nodes = perft(depth - 1, board);
         board.UnMakeMove(move);
         
-        // --- DEBUG: Verify the board was restored correctly ---
+        // DEBUG: Verify the board was restored correctly
         if (board.PIECES[1] != orig_pieces_white || 
             board.PIECES[0] != orig_pieces_black ||
             board.castling_rights != orig_castling) {
@@ -63,7 +64,7 @@ void perft_divide(int depth, BitBoard& board) {
             print_move(move);
             std::cout << "Board state was corrupted!\n";
             std::cout << "====================================\n";
-            break; // Stop here so you can investigate this specific move
+            break; // Stop here so we can investigate this specific move
         }
 
         print_move(move); 

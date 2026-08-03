@@ -1,9 +1,11 @@
 #pragma once
-#include "bitboard.h"
-#include "moveGenerator.h"
-#include "moveEvaluation.h"
-#include "transpositionTable.h"
-#include "lazySMP.h"
+
+#include <bitboard.h>
+#include <movelist.h>
+#include <moveGenerator.h>
+#include <moveEvaluation.h>
+#include <transpositionTable.h>
+#include <lazySMP.h>
 
 enum GAME_STATUS {RUNNING, MATE, DRAW};
 

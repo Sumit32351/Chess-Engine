@@ -1,5 +1,8 @@
 #pragma once
-#include "bitboard.h"
+#include <bitboard.h>
+
+//Forawrd Declaration
+class MoveList;
 
 void GenerateMoves(const BitBoard& bitboard, MoveList& moves_list);
 void generateMovesForSquare(const BitBoard& B, MoveList& moves_list, Square square);

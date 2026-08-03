@@ -1,10 +1,12 @@
-#define STB_IMAGE_IMPLEMENTATION
-#include "userInterface.h"
 #include <iostream>
-using namespace std;
+
+#define STB_IMAGE_IMPLEMENTATION
+#include <userInterface.h>
+#include <movelist.h>
 
 
 void UserInterface::handleMouseClick(int button, int action, int mods){
+
     double mouseX, mouseY;
     glfwGetCursorPos(window, &mouseX, &mouseY);
     userDidAction = true;
@@ -13,6 +15,7 @@ void UserInterface::handleMouseClick(int button, int action, int mods){
     col = max(0, min(BOARD_SIZE-1, (int)(mouseX / (WINDOW_WIDTH / BOARD_SIZE))));
     row = BOARD_SIZE - 1 - max(0, min(7, (int)(mouseY / (WINDOW_HEIGHT / BOARD_SIZE))));
     // cout<< row<< " "<< col << std::endl;
+
 }
 
 UserInterface::UserInterface(){
@@ -112,6 +115,7 @@ void UserInterface::draw(BitBoard& B, Square fromSquare, MoveList& validMoves,
       drawPromotionMenu(promotionSquare, promotionColor);
 
   glfwSwapBuffers(window);
+
 }
 
 
@@ -145,13 +149,16 @@ Square UserInterface::getClickedSquare(){
 
 void UserInterface::resetListener(){
     userDidAction = false;
+
 }
 
 
 /// Intermediary 
 void mouseButtonCallback(GLFWwindow *window, int button, int action, int mods){
+
     if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
         UserInterface* UI = static_cast<UserInterface*>(glfwGetWindowUserPointer(window));
         UI->handleMouseClick(button, action, mods);
     }
+    
 }

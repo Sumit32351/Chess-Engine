@@ -3,7 +3,7 @@
 #include <vector>
 #include <thread>
 
-
+#include <movelist.h>
 #include "bitboard.h"
 #include "engine.h"
 

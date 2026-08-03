@@ -1,11 +1,9 @@
 #pragma once
 #include <cstdlib>
-#include <array>
-#include <string_view>
 #include <cctype>
+#include <string_view>
 #include <stack>
-
-#include "masks.h"
+#include <vector>
 
 enum Color : int {BLACK, WHITE, NO_COLOR};
 enum PieceType : int {ROOK, BISHOP, QUEEN, KNIGHT, KING, PAWN, NONE};
@@ -22,6 +20,8 @@ enum Square : int {
     NO_SQUARE
 };
 
+const char* const Color_names[] = {"BLACK", "WHITE", "NO_COLOR"};
+
 struct PastBoardState{
     PieceType piece = NONE;
     uint8_t castling_rights;
@@ -37,13 +37,16 @@ struct PastBoardState{
 };
 
 struct BitBoard{
-private:    
+private: 
+
     PastBoardState state_stack[1024];
     uint16_t stack_ptr = 0;
     std::stack<uint16_t> move_history;
     std::vector<uint64_t> state_history;
 
-public:
+
+public :
+
     uint64_t bitboards[2][6];
     uint64_t PIECES[2];
     uint64_t ALL_PIECES;
@@ -85,87 +88,3 @@ public:
 
     bool is_insufficient_material() const;
 };
-
-
-class MoveList{
-private:
-    uint16_t m_moves[256];
-    uint8_t m_count{};
-
-public:
-    static constexpr int MAX_MOVES = 256;
-
-    MoveList() : m_count(0) {}
-   
-    void push_back(uint16_t move){
-        m_moves[m_count++] = move;
-    }
-
-    int size() const {
-        return m_count;
-    }
-    
-    void clear(){
-        m_count = 0;
-    }
-
-    uint16_t operator[](int index) const {
-        return m_moves[index];
-    }
-
-    uint16_t& operator[](int index) {
-        return m_moves[index];
-    }
-
-   
-    uint16_t* begin() { 
-        return &m_moves[0]; 
-    }
-
-    uint16_t* end() { 
-        return &m_moves[0]+ m_count; 
-    }
-
-    const uint16_t* begin() const { 
-        return &m_moves[0]; 
-    }
-
-    const uint16_t* end() const{ 
-        return &m_moves[0]+ m_count; 
-    }  
-
-    bool containsMove(uint16_t move) const{
-        for(int i=0; i<m_count; ++i){
-            if(move == m_moves[i]) return true;
-        }
-
-        return false;
-    }
-
-    // notice containsMove must be used before this
-    uint16_t findMove(uint16_t move) const{
-        for(int i=0; i<m_count; ++i){
-            if(move == m_moves[i]) return m_moves[i];
-        }
-        return 0;
-    }
-
-
-    bool containsUnflaggedMove(uint16_t move) const{
-        for(int i=0; i<m_count; ++i){
-            if(m_moves[i] >> 4 == move >> 4) return true;
-        }
-        return false;
-    }
-
-    // notice containsUnflaggedMove must be used before this
-    uint16_t findUnflaggedMove(uint16_t move) const{
-        for(int i=0; i<m_count; ++i){
-            if(move >> 4 == m_moves[i] >> 4) return m_moves[i];
-        }
-        return 0;
-    }
-    
-};
-
-const char* const Color_names[] = {"BLACK", "WHITE", "NO_COLOR"};

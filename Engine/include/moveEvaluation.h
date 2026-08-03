@@ -1,9 +1,9 @@
 #pragma once
 #include <cstdlib>
 #include <chrono>
-#include "bitboard.h"
-#include "zobrist.h"
-#include "transpositionTable.h"
+
+#include <bitboard.h>
+#include <transpositionTable.h>
 
 const uint64_t PIECE_VALUE[6] = {
     500ULL,

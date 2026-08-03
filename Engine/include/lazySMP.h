@@ -2,8 +2,9 @@
 #include <thread>
 #include <atomic>
 #include <chrono>
-#include "bitboard.h"
-#include "transpositionTable.h"
+
+#include <bitboard.h>
+#include <transpositionTable.h>
 
 #define MAX_PLY 255
 

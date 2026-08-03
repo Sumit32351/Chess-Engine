@@ -1,11 +1,12 @@
-#include "bitboard.h"
-#include "lookup.h"
-#include "utils.h"
-#include "masks.h"
-#include "zobrist.h"
-#include <string_view>
-#include <cctype>
 #include <iostream>
+
+
+#include <masks.h>
+#include <zobrist_keys.h>
+#include <bitboard.h>
+#include <lookup.h>
+#include <utils.h>
+
 
 bool BitBoard::isCapture(uint16_t move) const {
     uint8_t from = (move & from_mask)>>10;

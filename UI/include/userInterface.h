@@ -4,25 +4,28 @@
 #include <stb_image.h>
 
 
-#include "bitboard.h"
-#include "shader.h"
-#include "textures.h"
-#include "render.h"
-#include "constants.h"
-#include "masks.h"
+#include <shader.h>
+#include <textures.h>
+#include <render.h>
+#include <constants.h>
+#include <masks.h>
+#include <bitboard.h>
 
+//Foward Declaration
+class MoveList;
 
-using namespace std;
-
+// Main class
 class UserInterface{
 
 private:
+
     GLFWwindow* window;
     bool userDidAction = false;
     int row, col;
     friend void mouseButtonCallback(GLFWwindow *window, int button, int action, int mods);
     void handleMouseClick(int button, int action, int mods);
     void drawPromotionMenu(Square promotionSquare, Color color) const;
+
 
 public:
 

@@ -1,5 +1,4 @@
 #pragma once
-#include <vector>
 #include <cstdlib>
 
 uint64_t generate_bitboard_from_position(std::vector<uint8_t>& positions, uint64_t mask);

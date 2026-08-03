@@ -1,15 +1,17 @@
-#include "lazySMP.h"
-#include "moveGenerator.h"
-#include "moveEvaluation.h"
-#include "bitboard.h"
-#include "masks.h"
-
 #include <algorithm>
 #include <climits>
 #include <chrono>
 #include <iostream>
 #include <vector>
 #include <memory>
+
+#include <masks.h>
+#include <movelist.h>
+#include <bitboard.h>
+#include <lazySMP.h>
+#include <moveGenerator.h>
+#include <moveEvaluation.h>
+
 
 std::atomic<bool> stop(false);
 

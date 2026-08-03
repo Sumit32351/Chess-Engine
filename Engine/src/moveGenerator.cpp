@@ -1,9 +1,11 @@
+#include <iostream>
 #include <vector>
 
-#include "moveGenerator.h"
-#include "lookup.h"
-#include "masks.h"
-#include "iostream"
+
+#include <masks.h>
+#include <lookup.h>
+#include <moveGenerator.h>
+#include <movelist.h>
 
 /*
 Flag values : 

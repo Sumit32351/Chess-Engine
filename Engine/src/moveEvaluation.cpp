@@ -1,14 +1,16 @@
-#include "moveGenerator.h"
-#include "moveEvaluation.h"
-#include "bitboard.h"
-#include "masks.h"
-
 #include <algorithm>
 #include <climits>
 #include <chrono>
 #include <iostream>
 #include <iomanip>
 #include <vector>
+
+#include <masks.h>
+#include <zobrist_keys.h>
+#include <movelist.h>
+#include <moveGenerator.h>
+#include <moveEvaluation.h>
+
 
 constexpr int MATE = 32000;
 constexpr int INF = 1000000000;
