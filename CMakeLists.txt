@@ -1,26 +1,11 @@
-# Minimum cmake version required
 cmake_minimum_required(VERSION 3.10)
 
 project(ChessEngine)
 
-# Use C++17
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# The GUI and UCI front-ends are mutually exclusive, so exactly one executable
-# is built per configure:
-#     cmake ..                    -> gui  (default)
-#     cmake .. -DBUILD_MODE=uci   -> uci
-# BUILD_MODE is cached, so it sticks until you pass it again - reconfigure the
-# same build dir with the other value to switch, no need to wipe it.
-set(BUILD_MODE "gui" CACHE STRING "Front-end to build: gui (OpenGL window) or uci (stdin/stdout)")
-set_property(CACHE BUILD_MODE PROPERTY STRINGS gui uci)
-
-if(NOT BUILD_MODE STREQUAL "gui" AND NOT BUILD_MODE STREQUAL "uci")
-    message(FATAL_ERROR "BUILD_MODE must be 'gui' or 'uci', got '${BUILD_MODE}'")
-endif()
-
-message(STATUS "Building front-end: ${BUILD_MODE}")
-
+# Use C++20
+set(CMAKE_CXX_STANDARD 20)
 
 set(ENGINE_SRC
     Engine/src/bitboard.cpp
@@ -35,12 +20,12 @@ set(ENGINE_SRC
     Engine/src/movelist.cpp
 )
 
-set(UI_SRC
-    UI/src/glad.c 
-    UI/src/render.cpp 
-    UI/src/shader.cpp
-    UI/src/textures.cpp 
-    UI/src/userInterface.cpp 
+set(GUI_SRC
+    GUI/src/glad.c 
+    GUI/src/render.cpp 
+    GUI/src/shader.cpp
+    GUI/src/textures.cpp 
+    GUI/src/userInterface.cpp 
 )
 
 set(CONTROLLER_SRC
@@ -55,48 +40,45 @@ set(MOVEGEN_TEST_SCRIPT
     Engine/src/test.cpp
 )
 
-if(BUILD_MODE STREQUAL "gui")
+find_package(glfw3 REQUIRED)
 
-    find_package(glfw3 REQUIRED)
+# GUI front-end
 
-    add_executable(ChessEngine
-        ##${ENGINE_TEST_SCRIPT}
-        ##${MOVEGEN_TEST_SCRIPT}
-        main.cpp
-        ${ENGINE_SRC}
-        ${CONTROLLER_SRC}
-        ${UI_SRC}
-    )
+add_executable(ChessEngineGUI
+    ##${ENGINE_TEST_SCRIPT}
+    ##${MOVEGEN_TEST_SCRIPT}
+    GUI/main.cpp
+    ${ENGINE_SRC}
+    ${CONTROLLER_SRC}
+    ${GUI_SRC}
+)
 
-    target_compile_definitions(ChessEngine PRIVATE BUILD_GUI)
+target_compile_definitions(ChessEngineGUI PRIVATE BUILD_GUI)
 
-    target_include_directories(ChessEngine PRIVATE
-        ${PROJECT_SOURCE_DIR}/Engine/include
-        ${PROJECT_SOURCE_DIR}/UI/include
-        ${PROJECT_SOURCE_DIR}/Controller/include
-    )
+target_include_directories(ChessEngineGUI PRIVATE
+    ${PROJECT_SOURCE_DIR}/Engine/include
+    ${PROJECT_SOURCE_DIR}/GUI/include
+    ${PROJECT_SOURCE_DIR}/Controller/include
+)
 
-    # Link GLFW and OpenGL
-    target_link_libraries(ChessEngine
-        glfw
-        "-framework OpenGL"
-    )
+# Link GLFW and OpenGL
+target_link_libraries(ChessEngineGUI
+    glfw
+    "-framework OpenGL"
+)
 
-    file(COPY assets DESTINATION ${CMAKE_BINARY_DIR})
+file(COPY assets DESTINATION ${CMAKE_BINARY_DIR})
 
-else()
 
-    # UCI front-end 
+# UCI front-end
 
-    add_executable(ChessEngineUCI
-        uci/main.cpp
-        ${ENGINE_SRC}
-        ${CONTROLLER_SRC}
-    )
+add_executable(ChessEngineUCI
+    uci/main.cpp
+    ${ENGINE_SRC}
+    ${CONTROLLER_SRC}
+)
 
-    target_include_directories(ChessEngineUCI PRIVATE
-        ${PROJECT_SOURCE_DIR}/Engine/include
-        ${PROJECT_SOURCE_DIR}/Controller/include
-    )
-
-endif()
+target_include_directories(ChessEngineUCI PRIVATE
+    ${PROJECT_SOURCE_DIR}/Engine/include
+    ${PROJECT_SOURCE_DIR}/Controller/include
+)

@@ -7,10 +7,10 @@
 #include "bitboard.h"
 #include "engine.h"
 
-// The GUI and UCI front-ends are mutually exclusive: BUILD_GUI is defined only
-// by the gui build (see BUILD_MODE in CMakeLists.txt).
+// BUILD_GUI is defined only when compiling this source into the ChessEngine
+// (gui) target, not ChessEngineUCI - see CMakeLists.txt.
 #ifdef BUILD_GUI
-#include "userInterface.h"
+#include <userInterface.h>
 #endif
 
 // options for go command

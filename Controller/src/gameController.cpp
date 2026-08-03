@@ -2,7 +2,7 @@
 #include <iostream>
 #include <algorithm>
 
-// Click-driven front-end. Compiled only into the gui build
+// Click-driven front-end. Compiled only into the ChessEngine (gui) target.
 #ifdef BUILD_GUI
 
 void gameController::run(){
