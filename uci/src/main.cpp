@@ -50,7 +50,7 @@ void activateController(){
             std::string fen;
 
             if(position == "startpos"){
-                fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w kqKQ - 0 1";
+                fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
                 // consume the "moves" keyword 
                 std::string token;
