@@ -15,8 +15,10 @@
 
 // options for go command
 struct GoLimits{
-    long long movetime = -1;   //time limit
-    int depth = -1;   //plies of nominal search(without quiescence)
+
+    uint64_t movetime = 100000ULL;   //time limit (default)
+    size_t depth = 8;   //plies of nominal search(without quiescence)
+
 };
 
 

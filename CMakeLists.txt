@@ -32,6 +32,10 @@ set(CONTROLLER_SRC
     Controller/src/gameController.cpp 
 )
 
+set(UCI_SRC
+    UCI/src/main.cpp
+)
+
 set(ENGINE_TEST_SCRIPT
     Engine/tests/test.cpp
 )
@@ -73,7 +77,7 @@ file(COPY assets DESTINATION ${CMAKE_BINARY_DIR})
 # UCI front-end
 
 add_executable(ChessEngineUCI
-    uci/main.cpp
+    ${UCI_SRC}
     ${ENGINE_SRC}
     ${CONTROLLER_SRC}
 )

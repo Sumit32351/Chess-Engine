@@ -193,29 +193,8 @@ gameController::~gameController(){
 
 }
 
-void gameController::updateGameStatus(){
-    status = E.checkGameStatus(B);
-}
 
-void gameController::refreshAllValidMoves(){
-    allValidMoves.clear();
-    E.allLegalMoves(B, allValidMoves);
-}
-
-void gameController::print_previous_move(){
-
-    uint16_t move = B.get_previous_move();
-    uint8_t from = (move & from_mask)>>10, to = (move & to_mask)>>4;
-
-    std::cout << Color_names[1-B.turn]<<" "; // Since makemove flips a turn and we are printing previous move
-    std::cout<< static_cast<char>('A' + from/8)<< (from%8 + 1)<< " -> ";
-    std::cout << static_cast<char>('A' + to/8) << (to%8 + 1) << std::endl;
-
-}
-
-
-
-// Milliseconds held back from every movetime so thatit covers pipe latency and the thread join.
+// Milliseconds held back from every movetime so that it covers pipe latency and the thread join.
 static const long long MOVE_OVERHEAD_MS = 30;
 
 // Used when `go` carries no limit we understand at all.
@@ -237,7 +216,6 @@ void gameController::uci(){
 void gameController::isReady(){
 
     std::cout << "readyok" << std::endl;
-
     return;
 }
 
@@ -260,11 +238,8 @@ void gameController::reset(){
 
 void gameController::move(const std::vector<std::string>& moves_made, const std::string& fen){
 
-    if(!fen.empty())
-        B.load_fen(fen);
-    else
-        B.init();
-
+    B.load_fen(fen);
+    
     // Each move has to be resolved against the position as it stands *after* the
     // previous one, so allValidMoves is refreshed every step rather than once.
     for(const std::string& played : moves_made){
@@ -272,27 +247,31 @@ void gameController::move(const std::vector<std::string>& moves_made, const std:
 
         uint16_t m = parseMove(played);
 
-        if(m == 0){
-            std::cerr << "unrecognised move in position command: " << played << std::endl;
-            break; // An unrecognised move means the rest of the list is meaningless too -
-        }
+        // if(m == 0){
+        //     std::cerr << "unrecognised move in position command: " << played << std::endl;
+        //     break; // An unrecognised move means the rest of the list is meaningless too -
+        // }
 
         B.MakeMove(m);
         B.push_move(m);
+
     }
 
     refreshAllValidMoves();
+
 }
 
 
 uint16_t gameController::parseMove(const std::string& move){
 
+    // compare the all valid moves with current move and then return that move
     for(int i = 0; i < allValidMoves.size(); ++i){
         if(moveToUci(allValidMoves[i]) == move)
             return allValidMoves[i];
     }
 
     return 0;
+
 }
 
 
@@ -313,22 +292,26 @@ std::string gameController::moveToUci(uint16_t move){
         case PROMOTE_TO_QUEEN: 
 
         case CAPTURE_PROMOTE_TO_QUEEN:  
-            uci += 'q'; break;
+            uci += 'q'; 
+            break;
 
         case PROMOTE_TO_ROOK:   
 
         case CAPTURE_PROMOTE_TO_ROOK:   
-            uci += 'r'; break;
+            uci += 'r'; 
+            break;
 
         case PROMOTE_TO_BISHOP: 
         
         case CAPTURE_PROMOTE_TO_BISHOP: 
-            uci += 'b'; break;
+            uci += 'b'; 
+            break;
 
         case PROMOTE_TO_KNIGHT: 
         
         case CAPTURE_PROMOTE_TO_KNIGHT: 
-            uci += 'n'; break;
+            uci += 'n'; 
+            break;
 
         default: 
             break;
@@ -347,27 +330,40 @@ void gameController::go(const GoLimits& limits){
     }
 
 
-    size_t maxDepth = (limits.depth > 0) ? static_cast<size_t>(limits.depth) : MAX_PLY;
-
-    size_t maxTimeMs;
-    if(limits.movetime > 0)
-        maxTimeMs = static_cast<size_t>(std::max(1LL, limits.movetime - MOVE_OVERHEAD_MS));
-
-    else if(limits.depth > 0)
-
-        maxTimeMs = NO_TIME_LIMIT;
-
-    else
-        maxTimeMs = DEFAULT_MOVETIME_MS;
-
     if(searchThread.joinable())
         searchThread.join(); // clear out the previous (already-finished) search
 
     stop.store(false, std::memory_order_relaxed); // reset at main thread
 
-    searchThread = std::thread([this, maxTimeMs, maxDepth]{
-        uint16_t best = E.getBestMove(B, maxTimeMs, maxDepth);
+    searchThread = std::thread([this, limits]{
+        uint16_t best = E.getBestMove(B, limits.movetime, limits.depth);
         std::cout << "bestmove " << moveToUci(best) << std::endl;
     });
+
+}
+
+
+// Helper functions
+void gameController::updateGameStatus(){
+
+    status = E.checkGameStatus(B);
+
+}
+
+void gameController::refreshAllValidMoves(){
+
+    allValidMoves.clear();
+    E.allLegalMoves(B, allValidMoves);
+
+}
+
+void gameController::print_previous_move(){
+
+    uint16_t move = B.get_previous_move();
+    uint8_t from = (move & from_mask)>>10, to = (move & to_mask)>>4;
+
+    std::cout << Color_names[1-B.turn]<<" "; // Since makemove flips a turn and we are printing previous move
+    std::cout<< static_cast<char>('A' + from/8)<< (from%8 + 1)<< " -> ";
+    std::cout << static_cast<char>('A' + to/8) << (to%8 + 1) << std::endl;
 
 }

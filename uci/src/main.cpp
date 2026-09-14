@@ -7,6 +7,7 @@
 #include <gameController.h>
 #include <lookup.h>
 
+
 void activateController(){
    
     // Fills the magic-bitboard attack tables. Nothing may generate moves before this.
@@ -26,18 +27,22 @@ void activateController(){
         {
             C.uci();
         }
+
         else if(cmd == "debug")
         {
             
         }
+
         else if(cmd == "isready")
         {
             C.isReady();
         }
+
         else if(cmd == "ucinewgame")
         {
             C.reset();
         }
+
         else if(cmd == "position")
         {
             std::string position;
@@ -45,9 +50,9 @@ void activateController(){
             std::string fen;
 
             if(position == "startpos"){
-                fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+                fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w kqKQ - 0 1";
 
-                // consume the "moves" keyword if present
+                // consume the "moves" keyword 
                 std::string token;
                 iss >> token;
             }
@@ -67,7 +72,7 @@ void activateController(){
             std::string move;
 
             while(iss >> move)
-                moves_made.push_back(move);
+                moves_made.emplace_back(move);
 
             C.move(moves_made, fen);
 
@@ -127,7 +132,7 @@ void activateController(){
                 }
                 else if(option == "infinite")
                 {
-
+                    
                 }
                 else if(option == "ponder")
                 {

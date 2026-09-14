@@ -247,7 +247,8 @@ void workerLoop(SearchThread& t, SharedState& shared, TimePoint deadline){
     }
 }
 
-} // namespace
+} 
+
 
 uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, size_t maxTimeMs, size_t maxDepth, size_t numThreads){
 
@@ -295,8 +296,9 @@ uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, size_t maxTimeMs, si
     long long time_ms = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
     uint64_t nps = time_ms > 0 ? totalNodes * 1000 / time_ms : totalNodes;
 
-    // stderr, not stdout: under UCI stdout carries the protocol and anything else
-    // written there is parsed as a (bogus) command by the GUI.
+
+    //divert engine info to std::err 
+
     std::cerr<< "__________________________________" <<std::endl;
     std::cerr<< "| Lazy SMP        |" << std::endl;
     std::cerr<< "| Threads         |   " << workers <<std::endl;
@@ -308,4 +310,5 @@ uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, size_t maxTimeMs, si
     std::cerr<< "___________________________________" <<std::endl;
 
     return winner->bestMove;
+
 }
