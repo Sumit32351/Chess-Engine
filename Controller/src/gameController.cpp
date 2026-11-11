@@ -251,10 +251,12 @@ void gameController::move(const std::vector<std::string>& moves_made, const std:
 
         uint16_t m = parseMove(played);
 
-        // if(m == 0){
-        //     std::cerr << "unrecognised move in position command: " << played << std::endl;
-        //     break; // An unrecognised move means the rest of the list is meaningless too -
-        // }
+        // An unrecognised move means the rest of the list is meaningless too, and
+        // MakeMove(0) would play "a1a1" and silently corrupt the board.
+        if(m == 0){
+            std::cerr << "unrecognised move in position command: " << played << std::endl;
+            break;
+        }
 
         B.MakeMove(m);
         B.push_move(m);
