@@ -186,7 +186,7 @@ int negamaxSMP(BitBoard& board, int depth, int alpha, int beta, size_t ply, Shar
 }
 
 //One worker's iterative-deepening loop over its private board copy
-void workerLoop(SearchThread& t, SharedState& shared, TimePoint deadline){
+void workerLoop(SearchThread& t, SharedState& shared, TimePoint deadline, TimePoint softDeadline){
 
     MoveList list;
     GenerateMoves(t.board, list);
@@ -207,7 +207,8 @@ void workerLoop(SearchThread& t, SharedState& shared, TimePoint deadline){
         if(shared.stop.load(std::memory_order_relaxed))
             break;
 
-        if(Clock::now() >= deadline)
+        // Depth 1 always runs so there is a searched move to return.
+        if(depth > 1 && Clock::now() >= softDeadline)
             break;
 
         int alpha = -INF;
@@ -250,12 +251,14 @@ void workerLoop(SearchThread& t, SharedState& shared, TimePoint deadline){
 } 
 
 
-uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, size_t maxTimeMs, size_t maxDepth, size_t numThreads){
+uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, size_t maxTimeMs, size_t maxDepth, size_t numThreads, size_t softTimeMs){
 
     auto start = Clock::now();
     SharedState shared(tt, maxDepth, stop); // binds shared.stop to the global, caller resets it before spawning
 
     TimePoint deadline = start + std::chrono::milliseconds(maxTimeMs);
+    TimePoint softDeadline = (softTimeMs > 0 && softTimeMs < maxTimeMs)
+                           ? start + std::chrono::milliseconds(softTimeMs) : deadline;
 
     unsigned hw = std::thread::hardware_concurrency();
     unsigned workers = numThreads > 0 ? static_cast<unsigned>(numThreads) : std::max(1u, hw);
@@ -272,8 +275,8 @@ uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, size_t maxTimeMs, si
 
     for(unsigned i = 0; i < workers; ++i){
         SearchThread* wp = pool[i].get();
-        wp->native_thread = std::thread([wp, &shared, deadline](){
-            workerLoop(*wp, shared, deadline);
+        wp->native_thread = std::thread([wp, &shared, deadline, softDeadline](){
+            workerLoop(*wp, shared, deadline, softDeadline);
         });
     }
 

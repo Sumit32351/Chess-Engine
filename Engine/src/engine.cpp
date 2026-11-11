@@ -27,8 +27,8 @@ void Engine::allLegalMoves(const BitBoard& B, MoveList& moves_list){
     }
 }
 
-uint16_t Engine::getBestMove(BitBoard& B, size_t maxTimeMs, size_t maxDepth) {
-    return best_move_smp(B, tt, maxTimeMs, maxDepth);
+uint16_t Engine::getBestMove(BitBoard& B, size_t maxTimeMs, size_t maxDepth, size_t softTimeMs) {
+    return best_move_smp(B, tt, maxTimeMs, maxDepth, 0, softTimeMs);
 }
 
 GAME_STATUS Engine::checkGameStatus(BitBoard& board) const {

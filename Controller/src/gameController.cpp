@@ -197,8 +197,12 @@ gameController::~gameController(){
 // Milliseconds held back from every movetime so that it covers pipe latency and the thread join.
 static const long long MOVE_OVERHEAD_MS = 30;
 
-// Used when `go` carries no limit we understand at all.
-static const size_t DEFAULT_MOVETIME_MS = 3000;
+// With no `movestogo`, assume the game lasts this many more moves.
+static const int DEFAULT_MOVES_TO_GO = 25;
+
+// The hard limit (search aborted mid-iteration) is this many times the soft one
+// (no new iteration started), so an iteration that is nearly done can finish.
+static const long long HARD_LIMIT_FACTOR = 3;
 
 
 void gameController::uci(){
@@ -335,8 +339,36 @@ void gameController::go(const GoLimits& limits){
 
     stop.store(false, std::memory_order_relaxed); // reset at main thread
 
-    searchThread = std::thread([this, limits]{
-        uint16_t best = E.getBestMove(B, limits.movetime, limits.depth);
+    size_t depth = limits.depth > 0 ? static_cast<size_t>(limits.depth) : MAX_PLY;
+
+    long long myTime = (B.turn == WHITE) ? limits.wtime : limits.btime;
+    long long myInc  = (B.turn == WHITE) ? limits.winc  : limits.binc;
+
+    // soft: no new iteration is started after this. hard: the search is aborted.
+    long long soft, hard;
+
+    if(limits.movetime > 0){
+        // the GUI asked for this much, so use all of it
+        hard = limits.movetime - MOVE_OVERHEAD_MS;
+        soft = hard;
+    }
+    else if(!limits.infinite && myTime >= 0){
+        int movesToGo = limits.movestogo > 0 ? limits.movestogo : DEFAULT_MOVES_TO_GO;
+
+        soft = myTime / movesToGo + myInc * 3 / 4;
+        hard = std::min(soft * HARD_LIMIT_FACTOR, myTime - MOVE_OVERHEAD_MS); // never spend the whole clock
+        soft = std::min(soft, hard);
+    }
+    else{
+        // `go depth N` / `go infinite` / bare `go` - only depth or `stop` ends it
+        hard = soft = static_cast<long long>(NO_TIME_LIMIT);
+    }
+
+    hard = std::max(hard, 1LL);
+    soft = std::max(soft, 1LL);
+
+    searchThread = std::thread([this, depth, soft, hard]{
+        uint16_t best = E.getBestMove(B, static_cast<size_t>(hard), depth, static_cast<size_t>(soft));
         std::cout << "bestmove " << moveToUci(best) << std::endl;
     });
 

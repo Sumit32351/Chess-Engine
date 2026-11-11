@@ -24,8 +24,9 @@ public:
 
     // called for best move cant be const as engine makes changes to board state
     //to determine best move. Both limits apply at once - the search stops at
-    //whichever of maxTimeMs / maxDepth is reached first.
-    uint16_t getBestMove(BitBoard& B, size_t maxTimeMs = 5000, size_t maxDepth = MAX_PLY);
+    //whichever of maxTimeMs / maxDepth is reached first. softTimeMs (0 = same as
+    //maxTimeMs) is the point after which no new iteration is started.
+    uint16_t getBestMove(BitBoard& B, size_t maxTimeMs = 5000, size_t maxDepth = MAX_PLY, size_t softTimeMs = 0);
 
     //yet to implement
     GAME_STATUS checkGameStatus(BitBoard& board) const;

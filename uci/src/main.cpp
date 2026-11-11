@@ -10,13 +10,11 @@
 
 void activateController(){
    
-    // Fills the magic-bitboard attack tables. Nothing may generate moves before this.
     LOOKUP::init();
-
-    std::string line;
     gameController C;
 
-
+    std::string line;
+    
     while(std::getline(std::cin, line)){
         std::istringstream iss(line);
         std::string cmd;
@@ -92,24 +90,27 @@ void activateController(){
                 std::string value;
 
                 if(option == "wtime"){
-                    iss >> value;
-                    // not used yet - needs time management
+                    if(iss >> value)
+                        limits.wtime = std::stoll(value);
                 }
                 else if(option == "btime"){
-                    iss >> value;
+                    if(iss >> value)
+                        limits.btime = std::stoll(value);
                 }
                 else if(option == "winc")
                 {
-                    iss >> value;
+                    if(iss >> value)
+                        limits.winc = std::stoll(value);
                 }
                 else if(option == "binc")
                 {
-                    iss >> value;
-
+                    if(iss >> value)
+                        limits.binc = std::stoll(value);
                 }
                 else if(option == "movestogo")
                 {
-                    iss >> value;
+                    if(iss >> value)
+                        limits.movestogo = std::stoi(value);
                 }
                 else if(option == "depth")
                 {
@@ -118,12 +119,11 @@ void activateController(){
                 }
                 else if(option == "nodes")
                 {
-                    iss >> value;
+                    iss >> value;   // not supported yet
                 }
                 else if(option == "mate")
                 {
-                    iss >> value;
-
+                    iss >> value;   // not supported yet
                 }
                 else if(option == "movetime")
                 {
@@ -132,15 +132,11 @@ void activateController(){
                 }
                 else if(option == "infinite")
                 {
-                    
-                }
-                else if(option == "ponder")
-                {
-
+                    limits.infinite = true;
                 }
                 else
                 {
-
+                    // ponder / searchmoves / unknown tokens are skipped
                 }
 
             }

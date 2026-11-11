@@ -14,10 +14,15 @@
 #endif
 
 // options for go command
+// Records what the GUI actually sent; go() turns it into a time budget.
 struct GoLimits{
 
-    uint64_t movetime = 100000ULL;   //time limit (default)
-    size_t depth = 8;   //plies of nominal search(without quiescence)
+    long long wtime = -1, btime = -1;   // ms left on each clock, -1 = not given
+    long long winc = 0, binc = 0;       // increment per move in ms
+    int movestogo = 0;                  // moves to the next time control, 0 = sudden death
+    long long movetime = -1;            // exact ms for this move, -1 = not given
+    int depth = -1;                     // plies of nominal search (without quiescence), -1 = not given
+    bool infinite = false;              // search until `stop`
 
 };
 
