@@ -15,7 +15,18 @@ private:
     // so search results from earlier plies keep paying off on later moves.
     TranspositionTable tt;
 
+    // search threads, 1 by default (UCI convention) - set through the Threads option
+    size_t threads = 1;
+
 public:
+    void setThreads(size_t n);
+
+    // rebuilds the transposition table at the new size (drops its contents)
+    void setHashMB(size_t sizeMB);
+
+    // forgets everything learned from the previous game
+    void newGame();
+
     // given a board state, square, move list ; ## ADD ## the legalmoves to this list
     void legalMovesForSquare(const BitBoard& B, const Square square, MoveList& moves_list);
 

@@ -216,9 +216,28 @@ void gameController::uci(){
 
     std::cout << "id name SMW 1.0"<< std::endl;
     std::cout << "id author SMW fan"<< std::endl;
+    std::cout << "option name Threads type spin default 1 min 1 max 256" << std::endl;
+    std::cout << "option name Hash type spin default 64 min 1 max 4096" << std::endl;
     std::cout << "uciok"<< std::endl;
 
     return;
+}
+
+
+void gameController::setOption(const std::string& name, const std::string& value){
+
+    stopSearch(); // options must not change under a running search
+
+    try{
+        if(name == "Threads")
+            E.setThreads(static_cast<size_t>(std::clamp(std::stoi(value), 1, 256)));
+        else if(name == "Hash")
+            E.setHashMB(static_cast<size_t>(std::clamp(std::stoi(value), 1, 4096)));
+    }
+    catch(const std::exception&){
+        std::cerr << "bad value for option " << name << ": " << value << std::endl;
+    }
+
 }
 
 
@@ -232,6 +251,7 @@ void gameController::isReady(){
 void gameController::reset(){
     stopSearch(); // the search must not be running while the board changes
 
+    E.newGame();
     B.init();
     status = RUNNING;
 

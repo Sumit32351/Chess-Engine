@@ -68,6 +68,10 @@ private:
     
 public:
     gameController(Color botColour) : bot(botColour){
+#ifdef BUILD_GUI
+        // The GUI has no Threads option, so it keeps searching on every core.
+        E.setThreads(std::thread::hardware_concurrency());
+#endif
         B.init();
         refreshAllValidMoves();
     }
@@ -104,6 +108,9 @@ public:
     void uci();
 
     void isReady();
+
+    // setoption name <name> value <value>
+    void setOption(const std::string& name, const std::string& value);
 
     void reset();
 

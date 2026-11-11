@@ -31,6 +31,23 @@ void activateController(){
             
         }
 
+        else if(cmd == "setoption")
+        {
+            // setoption name <name, may contain spaces> value <value>
+            std::string token, name, value;
+            iss >> token; // "name"
+
+            while(iss >> token && token != "value"){
+                if(!name.empty())
+                    name += ' ';
+                name += token;
+            }
+
+            iss >> value;
+
+            C.setOption(name, value);
+        }
+
         else if(cmd == "isready")
         {
             C.isReady();
