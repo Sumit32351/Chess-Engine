@@ -1,4 +1,5 @@
 #include <iostream>
+#include <algorithm>
 
 
 #include <masks.h>
@@ -74,6 +75,8 @@ void BitBoard::load_fen(std::string_view fen) {
     en_passant_square = NO_SQUARE;
     stack_ptr = 0;
     zobrist_key = 0ULL;
+    halfmove = 0;
+    fullmove = 1;
 
     // The game history belongs to the position being loaded, not the previous one.
     // UCI replays `position ... moves` from the root before every `go`, so without
@@ -159,9 +162,23 @@ void BitBoard::load_fen(std::string_view fen) {
     }
 
     i++; // Skip space
-    
-    // Phase 5 & 6 (Halfmove/Fullmove) left out here as they are optional for Perft, 
-    // but you can add them back in if you are tracking them!
+
+    // --- Phase 5 & 6: Halfmove clock and fullmove number (optional fields) ---
+    int counters[2] = {0, 1};
+    for(int field = 0; field < 2 && i < fen.length(); ++field){
+        if(!std::isdigit(static_cast<unsigned char>(fen[i])))
+            break;
+
+        int value = 0;
+        while(i < fen.length() && std::isdigit(static_cast<unsigned char>(fen[i])))
+            value = value * 10 + (fen[i++] - '0');
+
+        counters[field] = value;
+        i++; // Skip space
+    }
+
+    halfmove = static_cast<uint8_t>(std::min(counters[0], 255));
+    fullmove = static_cast<uint16_t>(counters[1]);
 
     // --- Phase 7: Update Occupancy Masks ---
     for (int p = 0; p < 6; ++p) {
