@@ -7,6 +7,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Use C++20
 set(CMAKE_CXX_STANDARD 20)
 
+# Default to an optimised build - an unoptimised engine searches ~4x slower.
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
 set(ENGINE_SRC
     Engine/src/bitboard.cpp
     Engine/src/lookup.cpp
@@ -33,7 +38,7 @@ set(CONTROLLER_SRC
 )
 
 set(UCI_SRC
-    UCI/src/main.cpp
+    uci/src/main.cpp
 )
 
 set(ENGINE_TEST_SCRIPT
