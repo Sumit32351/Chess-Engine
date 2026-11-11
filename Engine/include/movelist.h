@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdlib>
+#include <string>
 
 class MoveList{
 private:
@@ -41,3 +42,6 @@ public:
     uint16_t findUnflaggedMove(uint16_t move) const;
     
 };
+
+// packed move -> UCI long algebraic ("e2e4", "e7e8q"), "0000" for the null move
+std::string move_to_uci(uint16_t move);

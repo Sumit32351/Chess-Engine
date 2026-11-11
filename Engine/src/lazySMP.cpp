@@ -185,8 +185,29 @@ int negamaxSMP(BitBoard& board, int depth, int alpha, int beta, size_t ply, Shar
     return best;
 }
 
+// One `info` line per completed iteration, on stdout as UCI requires. Node counts
+// are thread-local, so this reports the printing worker's own nodes only.
+void printInfo(const SearchThread& t, TimePoint start){
+
+    long long ms = std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - start).count();
+    uint64_t nps = ms > 0 ? t.nodes * 1000 / ms : t.nodes;
+
+    std::cout << "info depth " << t.completedDepth << " score ";
+
+    // Mate scores are reported in moves, not plies: negative when being mated.
+    if(t.bestScore >= MATE - 1000)
+        std::cout << "mate " << (MATE - t.bestScore + 1) / 2;
+    else if(t.bestScore <= -MATE + 1000)
+        std::cout << "mate " << -((MATE + t.bestScore + 1) / 2);
+    else
+        std::cout << "cp " << t.bestScore;
+
+    std::cout << " nodes " << t.nodes << " nps " << nps << " time " << ms
+              << " pv " << move_to_uci(t.bestMove) << std::endl;
+}
+
 //One worker's iterative-deepening loop over its private board copy
-void workerLoop(SearchThread& t, SharedState& shared, TimePoint deadline, TimePoint softDeadline){
+void workerLoop(SearchThread& t, SharedState& shared, TimePoint deadline, TimePoint softDeadline, TimePoint start){
 
     MoveList list;
     GenerateMoves(t.board, list);
@@ -244,6 +265,9 @@ void workerLoop(SearchThread& t, SharedState& shared, TimePoint deadline, TimePo
             t.completedDepth = static_cast<int>(depth);
             // Search the best move first next iteration - drives deeper pruning.
             std::swap(list[0], list[bestIndex]);
+
+            if(t.id == 0)
+                printInfo(t, start);
         }
     }
 }
@@ -275,8 +299,8 @@ uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, size_t maxTimeMs, si
 
     for(unsigned i = 0; i < workers; ++i){
         SearchThread* wp = pool[i].get();
-        wp->native_thread = std::thread([wp, &shared, deadline, softDeadline](){
-            workerLoop(*wp, shared, deadline, softDeadline);
+        wp->native_thread = std::thread([wp, &shared, deadline, softDeadline, start](){
+            workerLoop(*wp, shared, deadline, softDeadline, start);
         });
     }
 
