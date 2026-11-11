@@ -186,11 +186,16 @@ void gameController::resolvePromotionSelection(){
 
 
 gameController::~gameController(){
-    stop.store(true, std::memory_order_relaxed); // stop for quit() reason
-    
+    stopSearch(); // stop for quit() reason
+}
+
+
+// Ends any search still running and waits for its `bestmove` to be printed.
+void gameController::stopSearch(){
+    stop.store(true, std::memory_order_relaxed);
+
     if(searchThread.joinable())
         searchThread.join();
-
 }
 
 
@@ -225,6 +230,8 @@ void gameController::isReady(){
 
 
 void gameController::reset(){
+    stopSearch(); // the search must not be running while the board changes
+
     B.init();
     status = RUNNING;
 
@@ -241,6 +248,8 @@ void gameController::reset(){
 
 
 void gameController::move(const std::vector<std::string>& moves_made, const std::string& fen){
+
+    stopSearch(); // the search must not be running while the board changes
 
     B.load_fen(fen);
     
@@ -369,8 +378,10 @@ void gameController::go(const GoLimits& limits){
     hard = std::max(hard, 1LL);
     soft = std::max(soft, 1LL);
 
-    searchThread = std::thread([this, depth, soft, hard]{
-        uint16_t best = E.getBestMove(B, static_cast<size_t>(hard), depth, static_cast<size_t>(soft));
+    // The search gets its own copy of the board, so it never shares B with the
+    // main thread that keeps reading commands.
+    searchThread = std::thread([this, root = B, depth, soft, hard]() mutable {
+        uint16_t best = E.getBestMove(root, static_cast<size_t>(hard), depth, static_cast<size_t>(soft));
         std::cout << "bestmove " << moveToUci(best) << std::endl;
     });
 

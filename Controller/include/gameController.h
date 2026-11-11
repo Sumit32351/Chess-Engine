@@ -62,6 +62,9 @@ private:
 #endif
 
     void print_previous_move();
+
+    // stops the running search (if any) and joins its thread
+    void stopSearch();
     
 public:
     gameController(Color botColour) : bot(botColour){
