@@ -345,8 +345,12 @@ void gameController::go(const GoLimits& limits){
     else if(!limits.infinite && myTime >= 0){
         int movesToGo = limits.movestogo > 0 ? limits.movestogo : DEFAULT_MOVES_TO_GO;
 
-        soft = myTime / movesToGo + myInc * 3 / 4;
-        hard = std::min(soft * HARD_LIMIT_FACTOR, myTime - MOVE_OVERHEAD_MS); // never spend the whole clock
+        soft = myTime / movesToGo + myInc / 2;
+
+        // Never spend more than half of what is left: when living on the increment
+        // the overhead of one move (thread start, pipe, a loaded machine) can be
+        // larger than MOVE_OVERHEAD_MS, and that used to lose games on time.
+        hard = std::min(soft * HARD_LIMIT_FACTOR, myTime / 2 - MOVE_OVERHEAD_MS);
         soft = std::min(soft, hard);
     }
     else{
