@@ -186,19 +186,28 @@ void gameController::resolvePromotionSelection(){
 
 
 gameController::~gameController(){
-    stop.store(true, std::memory_order_relaxed); // stop for quit() reason
-    
+    stopSearch(); // stop for quit() reason
+}
+
+
+// Ends any search still running and waits for its `bestmove` to be printed.
+void gameController::stopSearch(){
+    stop.store(true, std::memory_order_relaxed);
+
     if(searchThread.joinable())
         searchThread.join();
-
 }
 
 
 // Milliseconds held back from every movetime so that it covers pipe latency and the thread join.
 static const long long MOVE_OVERHEAD_MS = 30;
 
-// Used when `go` carries no limit we understand at all.
-static const size_t DEFAULT_MOVETIME_MS = 3000;
+// With no `movestogo`, assume the game lasts this many more moves.
+static const int DEFAULT_MOVES_TO_GO = 25;
+
+// The hard limit (search aborted mid-iteration) is this many times the soft one
+// (no new iteration started), so an iteration that is nearly done can finish.
+static const long long HARD_LIMIT_FACTOR = 3;
 
 
 void gameController::uci(){
@@ -207,9 +216,28 @@ void gameController::uci(){
 
     std::cout << "id name SMW 1.0"<< std::endl;
     std::cout << "id author SMW fan"<< std::endl;
+    std::cout << "option name Threads type spin default 1 min 1 max 256" << std::endl;
+    std::cout << "option name Hash type spin default 64 min 1 max 4096" << std::endl;
     std::cout << "uciok"<< std::endl;
 
     return;
+}
+
+
+void gameController::setOption(const std::string& name, const std::string& value){
+
+    stopSearch(); // options must not change under a running search
+
+    try{
+        if(name == "Threads")
+            E.setThreads(static_cast<size_t>(std::clamp(std::stoi(value), 1, 256)));
+        else if(name == "Hash")
+            E.setHashMB(static_cast<size_t>(std::clamp(std::stoi(value), 1, 4096)));
+    }
+    catch(const std::exception&){
+        std::cerr << "bad value for option " << name << ": " << value << std::endl;
+    }
+
 }
 
 
@@ -221,6 +249,9 @@ void gameController::isReady(){
 
 
 void gameController::reset(){
+    stopSearch(); // the search must not be running while the board changes
+
+    E.newGame();
     B.init();
     status = RUNNING;
 
@@ -238,6 +269,8 @@ void gameController::reset(){
 
 void gameController::move(const std::vector<std::string>& moves_made, const std::string& fen){
 
+    stopSearch(); // the search must not be running while the board changes
+
     B.load_fen(fen);
     
     // Each move has to be resolved against the position as it stands *after* the
@@ -247,10 +280,12 @@ void gameController::move(const std::vector<std::string>& moves_made, const std:
 
         uint16_t m = parseMove(played);
 
-        // if(m == 0){
-        //     std::cerr << "unrecognised move in position command: " << played << std::endl;
-        //     break; // An unrecognised move means the rest of the list is meaningless too -
-        // }
+        // An unrecognised move means the rest of the list is meaningless too, and
+        // MakeMove(0) would play "a1a1" and silently corrupt the board.
+        if(m == 0){
+            std::cerr << "unrecognised move in position command: " << played << std::endl;
+            break;
+        }
 
         B.MakeMove(m);
         B.push_move(m);
@@ -276,48 +311,7 @@ uint16_t gameController::parseMove(const std::string& move){
 
 
 std::string gameController::moveToUci(uint16_t move){
-    if(move == 0)
-        return "0000";
-
-    uint8_t from = (move & from_mask) >> 10, to = (move & to_mask) >> 4;
-
-    std::string uci;
-    uci += static_cast<char>('a' + (from & 7));
-    uci += static_cast<char>('1' + (from >> 3));
-    uci += static_cast<char>('a' + (to & 7));
-    uci += static_cast<char>('1' + (to >> 3));
-
-    switch(move & flag_mask){
-
-        case PROMOTE_TO_QUEEN: 
-
-        case CAPTURE_PROMOTE_TO_QUEEN:  
-            uci += 'q'; 
-            break;
-
-        case PROMOTE_TO_ROOK:   
-
-        case CAPTURE_PROMOTE_TO_ROOK:   
-            uci += 'r'; 
-            break;
-
-        case PROMOTE_TO_BISHOP: 
-        
-        case CAPTURE_PROMOTE_TO_BISHOP: 
-            uci += 'b'; 
-            break;
-
-        case PROMOTE_TO_KNIGHT: 
-        
-        case CAPTURE_PROMOTE_TO_KNIGHT: 
-            uci += 'n'; 
-            break;
-
-        default: 
-            break;
-    }
-
-    return uci;
+    return move_to_uci(move);
 }
 
 
@@ -335,8 +329,42 @@ void gameController::go(const GoLimits& limits){
 
     stop.store(false, std::memory_order_relaxed); // reset at main thread
 
-    searchThread = std::thread([this, limits]{
-        uint16_t best = E.getBestMove(B, limits.movetime, limits.depth);
+    size_t depth = limits.depth > 0 ? static_cast<size_t>(limits.depth) : MAX_PLY;
+
+    long long myTime = (B.turn == WHITE) ? limits.wtime : limits.btime;
+    long long myInc  = (B.turn == WHITE) ? limits.winc  : limits.binc;
+
+    // soft: no new iteration is started after this. hard: the search is aborted.
+    long long soft, hard;
+
+    if(limits.movetime > 0){
+        // the GUI asked for this much, so use all of it
+        hard = limits.movetime - MOVE_OVERHEAD_MS;
+        soft = hard;
+    }
+    else if(!limits.infinite && myTime >= 0){
+        int movesToGo = limits.movestogo > 0 ? limits.movestogo : DEFAULT_MOVES_TO_GO;
+
+        soft = myTime / movesToGo + myInc / 2;
+
+        // Never spend more than half of what is left: when living on the increment
+        // the overhead of one move (thread start, pipe, a loaded machine) can be
+        // larger than MOVE_OVERHEAD_MS, and that used to lose games on time.
+        hard = std::min(soft * HARD_LIMIT_FACTOR, myTime / 2 - MOVE_OVERHEAD_MS);
+        soft = std::min(soft, hard);
+    }
+    else{
+        // `go depth N` / `go infinite` / bare `go` - only depth or `stop` ends it
+        hard = soft = static_cast<long long>(NO_TIME_LIMIT);
+    }
+
+    hard = std::max(hard, 1LL);
+    soft = std::max(soft, 1LL);
+
+    // The search gets its own copy of the board, so it never shares B with the
+    // main thread that keeps reading commands.
+    searchThread = std::thread([this, root = B, depth, soft, hard]() mutable {
+        uint16_t best = E.getBestMove(root, static_cast<size_t>(hard), depth, static_cast<size_t>(soft));
         std::cout << "bestmove " << moveToUci(best) << std::endl;
     });
 

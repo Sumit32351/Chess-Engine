@@ -185,8 +185,29 @@ int negamaxSMP(BitBoard& board, int depth, int alpha, int beta, size_t ply, Shar
     return best;
 }
 
+// One `info` line per completed iteration, on stdout as UCI requires. Node counts
+// are thread-local, so this reports the printing worker's own nodes only.
+void printInfo(const SearchThread& t, TimePoint start){
+
+    long long ms = std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - start).count();
+    uint64_t nps = ms > 0 ? t.nodes * 1000 / ms : t.nodes;
+
+    std::cout << "info depth " << t.completedDepth << " score ";
+
+    // Mate scores are reported in moves, not plies: negative when being mated.
+    if(t.bestScore >= MATE - 1000)
+        std::cout << "mate " << (MATE - t.bestScore + 1) / 2;
+    else if(t.bestScore <= -MATE + 1000)
+        std::cout << "mate " << -((MATE + t.bestScore + 1) / 2);
+    else
+        std::cout << "cp " << t.bestScore;
+
+    std::cout << " nodes " << t.nodes << " nps " << nps << " time " << ms
+              << " pv " << move_to_uci(t.bestMove) << std::endl;
+}
+
 //One worker's iterative-deepening loop over its private board copy
-void workerLoop(SearchThread& t, SharedState& shared, TimePoint deadline){
+void workerLoop(SearchThread& t, SharedState& shared, TimePoint deadline, TimePoint softDeadline, TimePoint start){
 
     MoveList list;
     GenerateMoves(t.board, list);
@@ -207,7 +228,8 @@ void workerLoop(SearchThread& t, SharedState& shared, TimePoint deadline){
         if(shared.stop.load(std::memory_order_relaxed))
             break;
 
-        if(Clock::now() >= deadline)
+        // Depth 1 always runs so there is a searched move to return.
+        if(depth > 1 && Clock::now() >= softDeadline)
             break;
 
         int alpha = -INF;
@@ -243,6 +265,9 @@ void workerLoop(SearchThread& t, SharedState& shared, TimePoint deadline){
             t.completedDepth = static_cast<int>(depth);
             // Search the best move first next iteration - drives deeper pruning.
             std::swap(list[0], list[bestIndex]);
+
+            if(t.id == 0)
+                printInfo(t, start);
         }
     }
 }
@@ -250,12 +275,14 @@ void workerLoop(SearchThread& t, SharedState& shared, TimePoint deadline){
 } 
 
 
-uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, size_t maxTimeMs, size_t maxDepth, size_t numThreads){
+uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, size_t maxTimeMs, size_t maxDepth, size_t numThreads, size_t softTimeMs){
 
     auto start = Clock::now();
     SharedState shared(tt, maxDepth, stop); // binds shared.stop to the global, caller resets it before spawning
 
     TimePoint deadline = start + std::chrono::milliseconds(maxTimeMs);
+    TimePoint softDeadline = (softTimeMs > 0 && softTimeMs < maxTimeMs)
+                           ? start + std::chrono::milliseconds(softTimeMs) : deadline;
 
     unsigned hw = std::thread::hardware_concurrency();
     unsigned workers = numThreads > 0 ? static_cast<unsigned>(numThreads) : std::max(1u, hw);
@@ -272,8 +299,8 @@ uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, size_t maxTimeMs, si
 
     for(unsigned i = 0; i < workers; ++i){
         SearchThread* wp = pool[i].get();
-        wp->native_thread = std::thread([wp, &shared, deadline](){
-            workerLoop(*wp, shared, deadline);
+        wp->native_thread = std::thread([wp, &shared, deadline, softDeadline, start](){
+            workerLoop(*wp, shared, deadline, softDeadline, start);
         });
     }
 

@@ -27,8 +27,20 @@ void Engine::allLegalMoves(const BitBoard& B, MoveList& moves_list){
     }
 }
 
-uint16_t Engine::getBestMove(BitBoard& B, size_t maxTimeMs, size_t maxDepth) {
-    return best_move_smp(B, tt, maxTimeMs, maxDepth);
+void Engine::setThreads(size_t n){
+    threads = n > 0 ? n : 1;
+}
+
+void Engine::setHashMB(size_t sizeMB){
+    tt = TranspositionTable(sizeMB > 0 ? sizeMB : 1);
+}
+
+void Engine::newGame(){
+    tt.clear();
+}
+
+uint16_t Engine::getBestMove(BitBoard& B, size_t maxTimeMs, size_t maxDepth, size_t softTimeMs) {
+    return best_move_smp(B, tt, maxTimeMs, maxDepth, threads, softTimeMs);
 }
 
 GAME_STATUS Engine::checkGameStatus(BitBoard& board) const {
