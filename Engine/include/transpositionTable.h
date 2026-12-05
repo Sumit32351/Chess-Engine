@@ -5,7 +5,7 @@
 
 enum class TTBound : uint8_t { EXACT, LOWER_BOUND, UPPER_BOUND };
 
-//data = move << 48 | score << 32 | depth << 24 | 
+//data = move << 48 | score << 32 | depth << 24 
 
 
 struct TTEntry {
@@ -13,7 +13,7 @@ struct TTEntry {
     uint64_t data = 0;   
 
 
-    // Dont delete this kept for reference
+    // Kept for reference(not to be deleted)
     // uint16_t move = 0;          
     // int16_t score = 0;         // mate-adjusted for storage, ply-independent
     // uint8_t depth = 0;     
@@ -62,7 +62,6 @@ public:
     const TTEntry* probe(uint64_t zobrist_key) const;
     void store(uint64_t key, uint64_t move, uint64_t score, uint64_t depth, uint64_t bound );
     void clear();
-
 };
 
 int scoreToTT(int score, int ply);

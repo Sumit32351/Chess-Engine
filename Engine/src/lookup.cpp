@@ -290,73 +290,6 @@ namespace LOOKUP{
         }
     }
 
- // Obsolete now that we have generated and used magic numbers.
-    
-    // void generate_rook_magic_number(){
-    //     for(uint8_t i=0; i<64; ++i){
-    //         bool found = false;
-            
-    //         while(!found){
-    //             uint64_t candidate = random_magic();
-
-    //             std::vector<bool> Occupied(1ULL<<ROOK_STATIC_MASK_LENGTH[i], 0);
-    //             std::vector<uint64_t> Table(1ULL<<ROOK_STATIC_MASK_LENGTH[i], -1);
-
-    //             for(int j=0; j<1ULL<<ROOK_STATIC_MASK_LENGTH[i]; ++j){
-    //                 uint64_t Index = (candidate * ROOK_OCCUPANCY_MASK[i][j]) >> (64-ROOK_STATIC_MASK_LENGTH[i]);
-
-    //                 if(Occupied[Index] == false){
-    //                     Occupied[Index] = true;
-    //                     Table[Index] = generate_groundtruth_rook_attack_mask(ROOK_OCCUPANCY_MASK[i][j], i);
-    //                 }else{
-        
-    //                     if(Table[Index] != generate_groundtruth_rook_attack_mask(ROOK_OCCUPANCY_MASK[i][j], i))
-    //                         break;
-                        
-    //                 }
-
-    //                 if(j+1 == (1ULL<<ROOK_STATIC_MASK_LENGTH[i])){
-    //                     ROOK_MAGIC_NUMBER[i] = candidate;
-    //                     found = true;
-    //                 }
-    //             }
-    //         }   
-    //     }
-    // }
-
-    // void generate_bishop_magic_number(){
-    //     for(uint64_t i=0; i<64; ++i){
-    //         bool found = false;
-            
-    //         while(!found){
-    //             uint64_t candidate = random_magic();
-
-    //             std::vector<bool> Occupied(1ULL<<BISHOP_STATIC_MASK_LENGTH[i], 0);
-    //             std::vector<uint64_t> Table(1ULL<<BISHOP_STATIC_MASK_LENGTH[i], -1);
-
-    //             for(int j=0; j<(1ULL<<BISHOP_STATIC_MASK_LENGTH[i]); ++j){
-    //                 uint64_t Index = (candidate * BISHOP_OCCUPANCY_MASK[i][j]) >> (64-BISHOP_STATIC_MASK_LENGTH[i]);
-
-    //                 if(Occupied[Index] == false){
-    //                     Occupied[Index] = true;
-    //                     Table[Index] = generate_groundtruth_bishop_attack_mask(BISHOP_OCCUPANCY_MASK[i][j], i);
-    //                 }else{
-
-    //                     if(Table[Index] != generate_groundtruth_bishop_attack_mask(BISHOP_OCCUPANCY_MASK[i][j], i)){
-    //                         break;
-    //                     }
-
-    //                 }
-
-    //                 if(j+1 == (1ULL<<BISHOP_STATIC_MASK_LENGTH[i])){
-    //                     BISHOP_MAGIC[i] = candidate;
-    //                     found = true;
-    //                 }
-    //             }
-    //         }   
-    //     }
-    // }
-
     /*
         occupancy mask -> groundtruth attack mask mapping
     */
@@ -429,25 +362,13 @@ namespace LOOKUP{
 
     void init(){
         initialize_king_moves();
-        // std::cout << "Initialized king attack table\n";
         initialize_knight_moves();
-        // std::cout << "Initialized knight attack table\n";
         initialize_pawn_moves();
-        // std::cout << "Initialized pawn attack table\n";
-       
         generate_rook_static_masks();
-        // std::cout<< "Initialized rook static masks\n";
         generate_bishop_static_masks();
-        // std::cout<< "Initialized bishop static masks\n";
         generate_rook_occupancy_masks();
-        // std::cout<< "Initialized rook occupancy masks\n";
         generate_bishop_occupancy_masks();
-        // std::cout<<"Initialized bishop occupancy masks\n";
-        // generate_bishop_magic_number();
-        // generate_rook_magic_number();
         generate_rook_move_table();
-        // std::cout<< "Initialized rook attack table\n";
         generate_bishop_move_table();
-        // std::cout << "Initialized bishop attack table\n";
     }
 }
