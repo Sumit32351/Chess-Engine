@@ -1,5 +1,7 @@
 #include <cstdlib>
 #include <movelist.h>
+#include <masks.h>
+#include <bitboard.h>
 
 
 MoveList::MoveList() : m_count(0) {}
@@ -71,4 +73,49 @@ uint16_t MoveList::findUnflaggedMove(uint16_t move) const{
     }
     return 0;
 }
-    
+
+
+std::string move_to_uci(uint16_t move){
+    if(move == 0)
+        return "0000";
+
+    uint8_t from = (move & from_mask) >> 10, to = (move & to_mask) >> 4;
+
+    std::string uci;
+    uci += static_cast<char>('a' + (from & 7));
+    uci += static_cast<char>('1' + (from >> 3));
+    uci += static_cast<char>('a' + (to & 7));
+    uci += static_cast<char>('1' + (to >> 3));
+
+    switch(move & flag_mask){
+
+        case PROMOTE_TO_QUEEN: 
+
+        case CAPTURE_PROMOTE_TO_QUEEN:  
+            uci += 'q'; 
+            break;
+
+        case PROMOTE_TO_ROOK:   
+
+        case CAPTURE_PROMOTE_TO_ROOK:   
+            uci += 'r'; 
+            break;
+
+        case PROMOTE_TO_BISHOP: 
+        
+        case CAPTURE_PROMOTE_TO_BISHOP: 
+            uci += 'b'; 
+            break;
+
+        case PROMOTE_TO_KNIGHT: 
+        
+        case CAPTURE_PROMOTE_TO_KNIGHT: 
+            uci += 'n'; 
+            break;
+
+        default: 
+            break;
+    }
+
+    return uci;
+}

@@ -49,5 +49,7 @@ constexpr size_t NO_TIME_LIMIT = 1000ULL * 60 * 60 * 24;   // one day in ms
 // deepens until maxDepth is completed or maxTimeMs elapses. Every iteration is
 // time-limited, so the deadline is honoured even at depth 1 - a partially
 // searched iteration is discarded and the last completed one is returned.
+// softTimeMs (0 = same as maxTimeMs) is a softer limit: once it has elapsed no
+// new iteration is started, since that iteration would rarely finish in time.
 uint16_t best_move_smp(BitBoard& B, TranspositionTable& tt, 
-    size_t maxTimeMs = 5000, size_t maxDepth = MAX_PLY, size_t numThreads = 0);
+    size_t maxTimeMs = 5000, size_t maxDepth = MAX_PLY, size_t numThreads = 0, size_t softTimeMs = 0);
