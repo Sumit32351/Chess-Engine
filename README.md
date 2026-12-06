@@ -1,8 +1,8 @@
 # Chess Engine
 
-A bitboard-based chess engine with two front-ends, built together as separate
-executables: an OpenGL/GLFW GUI and a UCI (Universal Chess Interface)
-stdin/stdout front-end.
+A bitboard-based chess engine that speaks the UCI (Universal Chess Interface)
+protocol over stdin/stdout, so it can be played through any UCI-compatible GUI
+(Cute Chess, Arena, etc.) or driven by hand from a terminal.
 
 ## Features
 
@@ -19,70 +19,56 @@ stdin/stdout front-end.
   move ordering
 - Lock-free transposition table (XOR'd key/data scheme, depth-preferred replacement,
   mate-score normalization)
-- Lazy SMP: parallel search across all available CPU cores, with thread-local node counters to
+- Lazy SMP: parallel search across multiple CPU cores, with thread-local node counters to
   avoid cache contention
 - Draw detection: threefold repetition, insufficient material, and the fifty-move rule
 - Per-search diagnostics: depth reached, node count, nps, effective branching factor, TT hit
   rate, first-move-cutoff rate
 
-**UCI protocol** (`ChessEngineUCI`)
-- `uci`, `isready`, `ucinewgame`, `position` (startpos/FEN + move list), `go`
-  (`movetime`/`depth`), `stop`, `quit`
+**UCI protocol**
+- Commands: `uci`, `isready`, `ucinewgame`, `setoption`, `position` (startpos/FEN + move
+  list), `go`, `stop`, `quit`
+- `go` options: `wtime`/`btime`, `winc`/`binc`, `movestogo`, `movetime`, `depth`, `infinite`
+- Clock-based time management: turns the clock into a soft and hard limit per move and never
+  spends more than half the remaining time
+- Options: `Threads` (default 1) and `Hash` (transposition table size)
+- Prints `info` lines during search (depth, score cp/mate, nodes, nps, time, pv)
 - Search runs on a background thread, so the engine stays responsive to `stop`/`isready` while
   thinking
-- See `notes/uci_reference.md` for the full protocol and `plans/next_step.md` for what's still
-  missing (`setoption`, `info` output, clock-based time management)
-
-**GUI** (`ChessEngineGUI`)
-- OpenGL/GLFW board rendering with piece sprites
-- Click-to-move input, legal-move highlighting, and a promotion-piece picker
-- Play against the built-in engine or another human on the same board
+- Illegal or unrecognised moves in a `position` command are rejected instead of corrupting
+  the board
+- See `uci/reference.md` for the protocol reference
 
 ## Directory structure
 
 ```
 .
-├── CMakeLists.txt        # Build config; builds ChessEngineGUI (gui) and ChessEngineUCI (uci)
-├── assets/                # Piece sprites, copied into build/ by CMake (ChessEngineGUI target only)
+├── CMakeLists.txt        # Build config; builds the single `engine` executable
 │
-├── Engine/                # Core chess engine — no dependency on GUI or Controller
+├── Engine/                # Core chess engine — no dependency on Controller or uci
 │   ├── include/           # BitBoard, MoveList, move generation, search, eval headers
+│   ├── src/
+│   └── tests/             # Perft correctness harness
+│
+├── Controller/            # Glue layer: owns BitBoard + Engine, handles UCI commands,
+│   ├── include/           #   time management and the background search thread
 │   └── src/
 │
-├── GUI/
-│   ├── main.cpp            # GUI entry point: constructs gameController, calls run()
-│   ├── include/            # glad, stb_image, shaders, textures
-│   └── src/                # OpenGL/GLFW rendering and mouse-click handling
-│
-├── Controller/             # Glue layer: owns BitBoard + UserInterface + Engine,
-│   ├── include/            #   drives the game loop / UCI command handling
-│   └── src/
-│
-├── uci/
-│   ├── main.cpp            # UCI entry point: reads stdin, drives gameController
-│   └── reference.md        # UCI protocol reference
-│
-└── obsolete/, src/         # Pre-refactor leftovers — not part of the active build
+└── uci/
+    ├── src/main.cpp       # Entry point: reads stdin, drives gameController
+    └── reference.md       # UCI protocol reference
 ```
 
-`Engine/`, `GUI/`, and `Controller/` each have their own independent `include/`
-and `src/`. Other top-level files/folders (`notes/`, `plans/`, `concurrency/`,
+`Engine/` and `Controller/` each have their own independent `include/` and `src/`.
+Other top-level files and folders (`notes/`, `plans/`, `concurrency/`, `books/`,
 `answers.txt`, etc.) are scratch/dev notes and are not part of the build.
 
 ## Requirements
 
 - C++20 compiler
 - CMake >= 3.10
-- `glfw3` for the GUI build only (macOS: `brew install glfw`)
-- macOS (CMake links `-framework OpenGL` for the GUI build)
 
 ## Build
-
-A single configure builds both front-ends as separate executables:
-`build/ChessEngineGUI` (GUI) and `build/ChessEngineUCI` (UCI). They share
-`Engine/`/`Controller/` sources, compiled separately per target so
-`gameController`'s `#ifdef BUILD_GUI` sections compile in for `ChessEngineGUI`
-and out for `ChessEngineUCI`.
 
 ```sh
 mkdir -p build && cd build
@@ -97,19 +83,25 @@ cmake -B build
 cmake --build build
 ```
 
-Build just one target:
-
-```sh
-make ChessEngineGUI    # GUI only
-make ChessEngineUCI    # UCI only
-```
+This produces `build/engine`. The default build type is Release.
 
 ## Running
 
-```sh
-# GUI
-./build/ChessEngineGUI
+Point any UCI-compatible GUI at `build/engine`, or drive it by hand:
 
-# UCI (can be driven by hand, or by any UCI-compatible GUI/tool)
-printf 'uci\nisready\nposition startpos\ngo movetime 1000\nquit\n' | ./build/ChessEngineUCI
+```sh
+printf 'uci\nisready\nposition startpos\ngo movetime 1000\nquit\n' | ./build/engine
 ```
+
+Example with options and a clock:
+
+```sh
+printf 'uci\nsetoption name Threads value 4\nsetoption name Hash value 128\nisready\nposition startpos moves e2e4 e7e5\ngo wtime 60000 btime 60000 winc 1000 binc 1000\n' | ./build/engine
+```
+
+## Testing
+
+`Engine/tests/test.cpp` is a perft harness: it reads FEN positions from `test_suite/test1.txt`
+(relative to the working directory) and prints node counts for comparison against known
+reference values. It is not part of the default build; swap it in for `uci/src/main.cpp` in
+`CMakeLists.txt` to build it.
