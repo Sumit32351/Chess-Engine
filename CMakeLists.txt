@@ -33,23 +33,34 @@ set(UCI_SRC
     uci/src/main.cpp
 )
 
-set(ENGINE_TEST_SCRIPT
-    Engine/tests/test.cpp
-)
+find_package(Threads REQUIRED)
 
-set(MOVEGEN_TEST_SCRIPT
-    Engine/src/test.cpp
-)
-
-find_package(glfw3 REQUIRED)
-
-add_executable(engine
-    ${UCI_SRC}
-    ${ENGINE_SRC}
-    ${CONTROLLER_SRC}
-)
-
-target_include_directories(engine PRIVATE
+set(ENGINE_INCLUDE_DIRS
     ${PROJECT_SOURCE_DIR}/Engine/include
     ${PROJECT_SOURCE_DIR}/Controller/include
 )
+
+# Engine + controller are compiled once and shared by the executable and tests
+add_library(engine_core OBJECT
+    ${ENGINE_SRC}
+    ${CONTROLLER_SRC}
+)
+target_include_directories(engine_core PUBLIC ${ENGINE_INCLUDE_DIRS})
+
+add_executable(engine
+    ${UCI_SRC}
+    $<TARGET_OBJECTS:engine_core>
+)
+target_include_directories(engine PRIVATE ${ENGINE_INCLUDE_DIRS})
+target_link_libraries(engine PRIVATE Threads::Threads)
+
+# Tests (run with: ctest --test-dir build --output-on-failure)
+enable_testing()
+
+add_executable(perft_test
+    Engine/tests/perft_test.cpp
+    $<TARGET_OBJECTS:engine_core>
+)
+target_include_directories(perft_test PRIVATE ${ENGINE_INCLUDE_DIRS})
+target_link_libraries(perft_test PRIVATE Threads::Threads)
+add_test(NAME perft COMMAND perft_test)
