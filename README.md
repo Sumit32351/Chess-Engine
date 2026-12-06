@@ -101,6 +101,23 @@ Example with options and a clock:
 printf 'uci\nsetoption name Threads value 4\nsetoption name Hash value 128\nisready\nposition startpos moves e2e4 e7e5\ngo wtime 60000 btime 60000 winc 1000 binc 1000\n' | ./build/engine
 ```
 
+## Strength
+
+Measured by playing Stockfish limited to fixed `UCI_Elo` levels (300 games, 5+0.05, 1 thread,
+64 MB hash, colour-reversed pairs from `8moves_v3`), engine version `39c0d90`:
+
+| Stockfish UCI_Elo | Result (W-L-D) | Elo difference | Implied rating |
+|---|---|---|---|
+| 1600 | 59-31-10 | +100 ± 68 | 1700 |
+| 1800 | 50-38-12 | +42 ± 65 | 1842 |
+| 2000 | 35-49-16 | -49 ± 64 | 1951 |
+
+Roughly **1800 Elo** (±40) on Stockfish's `UCI_Elo` scale. That scale is calibrated for longer
+time controls, so treat it as an estimate and not a CCRL rating.
+
+Reproduce with `scripts/elo_gauntlet.sh` (needs `cutechess-cli`, Stockfish and an opening book;
+see the header of the script for the options).
+
 ## Testing
 
 Move generation is verified with perft: `Engine/tests/perft_test.cpp` checks node counts for the
