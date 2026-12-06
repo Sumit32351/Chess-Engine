@@ -1,5 +1,7 @@
 # Chess Engine
 
+[![CI](https://github.com/Sumit32351/Chess-Engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Sumit32351/Chess-Engine/actions/workflows/ci.yml)
+
 A bitboard-based chess engine that speaks the UCI (Universal Chess Interface)
 protocol over stdin/stdout, so it can be played through any UCI-compatible GUI
 (Cute Chess, Arena, etc.) or driven by hand from a terminal.
@@ -101,7 +103,13 @@ printf 'uci\nsetoption name Threads value 4\nsetoption name Hash value 128\nisre
 
 ## Testing
 
-`Engine/tests/test.cpp` is a perft harness: it reads FEN positions from `test_suite/test1.txt`
-(relative to the working directory) and prints node counts for comparison against known
-reference values. It is not part of the default build; swap it in for `uci/src/main.cpp` in
-`CMakeLists.txt` to build it.
+Move generation is verified with perft: `Engine/tests/perft_test.cpp` checks node counts for the
+standard reference positions (start position, Kiwipete and positions 3-6 from the Chess
+Programming Wiki) against known-good values and exits non-zero on any mismatch.
+
+```sh
+ctest --test-dir build --output-on-failure
+```
+
+CI (`.github/workflows/ci.yml`) builds on Linux and macOS, runs the perft tests, and smoke-tests
+the UCI loop on every push and pull request.

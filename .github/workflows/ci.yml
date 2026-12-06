@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Perft correctness tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: UCI smoke test
+        run: |
+          out=$(printf 'uci\nisready\nposition startpos\ngo movetime 500\n' | (cat; sleep 2; echo quit) | ./build/engine)
+          echo "$out"
+          echo "$out" | grep -q '^uciok'
+          echo "$out" | grep -q '^readyok'
+          echo "$out" | grep -q '^bestmove '
