@@ -7,14 +7,8 @@
 #include "bitboard.h"
 #include "engine.h"
 
-// BUILD_GUI is defined only when compiling this source into the ChessEngine
-// (gui) target, not ChessEngineUCI - see CMakeLists.txt.
-#ifdef BUILD_GUI
-#include <userInterface.h>
-#endif
 
 // options for go command
-// Records what the GUI actually sent; go() turns it into a time budget.
 struct GoLimits{
 
     long long wtime = -1, btime = -1;   // ms left on each clock, -1 = not given
@@ -32,14 +26,9 @@ private:
 
     // Centralized board manager
     BitBoard B;
-
-#ifdef BUILD_GUI
-    UserInterface U;
-#endif
-
     Engine E;
-    GAME_STATUS status = RUNNING;
 
+    GAME_STATUS status = RUNNING;
     const Color bot;
 
     std::thread searchThread; // owns the background search go() spawns; joined in ~gameController and before each new go()
@@ -57,10 +46,6 @@ private:
     Square promotionSquare = NO_SQUARE;   // destination square of the pending promotion
     MoveList promotionMoves;              // the candidate flagged moves for that destination
 
-#ifdef BUILD_GUI
-    PieceType promotionChoiceForClick(Square clicked) const;
-#endif
-
     void print_previous_move();
 
     // stops the running search (if any) and joins its thread
@@ -68,10 +53,6 @@ private:
     
 public:
     gameController(Color botColour) : bot(botColour){
-#ifdef BUILD_GUI
-        // The GUI has no Threads option, so it keeps searching on every core.
-        E.setThreads(std::thread::hardware_concurrency());
-#endif
         B.init();
         refreshAllValidMoves();
     }
@@ -82,17 +63,6 @@ public:
 
     ~gameController();
 
-#ifdef BUILD_GUI
-    void run();
-
-    bool userActionIsValid();
-
-    // false if move was selecting a piece, true if move a piece
-    void manifestUserAction();
-
-    // resolves the second click of a promotion (piece choice or cancel)
-    void resolvePromotionSelection();
-#endif
 
     void updateGameStatus();
 
@@ -101,7 +71,7 @@ public:
 
     const MoveList& getAllValidMoves() const { return allValidMoves; }
 
-    
+
     //     UCI API  //
     // currenlty only essential commands
     
