@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <bitboard.h>
 #include <movelist.h>
 #include <moveGenerator.h>

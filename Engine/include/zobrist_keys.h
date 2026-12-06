@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include <cstdlib>
 
 const uint64_t PIECE_KEY[2][6][64] = {

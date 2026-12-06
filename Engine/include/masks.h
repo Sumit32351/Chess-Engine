@@ -3,6 +3,7 @@
 */
 
 #pragma once
+#include <cstdint>
 #include <cstdlib>
 
 const uint64_t ALL = 0xffffffffffffffff;
